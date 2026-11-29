@@ -5,116 +5,222 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b1317">
-<title>Les Joutes · Stats</title>
+<title>Les Joutes · Tes joueurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Jersey+10&display=swap">
 <style>
-:root{--bg:#0b1317;--panel:#13202a;--line:#26363e;--ink:#e0e5e6;--mut:#8ea2a7;--gold:#d5bf7b;--teal:#5fb7a6;--violet:#9b7fd1;--orange:#e0913a;--red:#c46d5c;--f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--bg:#0b1317;--panel:#13202a;--line:#26363e;--ink:#e0e5e6;--mut:#8ea2a7;--dim:#5f747a;--gold:#d5bf7b;--cream:#f3e2a6;--teal:#5fb7a6;--violet:#9b7fd1;--orange:#e0913a;--red:#c46d5c;
+  --f:"Barlow Semi Condensed",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--n:"Jersey 10","Barlow Semi Condensed",system-ui,sans-serif}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.4 var(--f)}
-body{padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px));max-width:760px;margin:0 auto}
-h1{margin:6px 0 2px;font:800 24px/1.1 var(--f);letter-spacing:-.01em}
-.sub{margin:0 0 14px;color:var(--mut);font-size:13px}
-.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
-.seg{display:flex;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}
-.seg button{border:0;background:none;color:var(--mut);font:700 13px/1 var(--f);padding:11px 14px;cursor:pointer}
-.seg button.on{background:var(--gold);color:#1b2b34}
-.btn{border:0;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);color:var(--ink);font:700 13px/1 var(--f);padding:11px 14px;cursor:pointer}
+body{padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-width:620px;margin:0 auto}
+#app{display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.top a{display:inline-flex;align-items:center;height:36px;font:700 13.5px/1 var(--f);color:var(--mut);text-decoration:none}
+.live{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font:700 13px/1 var(--f)}
+.live i{width:8px;height:8px;background:var(--teal);box-shadow:0 0 0 3px rgba(95,183,166,.25);animation:pl 2s steps(2) infinite}
+.live.off i{background:var(--dim);box-shadow:none;animation:none}
+.live b{font:400 19px/1 var(--n);color:var(--teal)}.live.off b{color:var(--mut)}
+@keyframes pl{50%{box-shadow:0 0 0 5px rgba(95,183,166,.08)}}
+@media (prefers-reduced-motion:reduce){.live i{animation:none}}
+h1{margin:0;font:400 32px/1 var(--n);color:#fff;letter-spacing:.01em}
+.sub{margin:5px 0 0;font:600 13px/1.3 var(--f);color:var(--mut)}
+.sub button{border:0;background:none;padding:0;margin:0;color:var(--gold);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hero{padding:16px;background:#1b2b34;box-shadow:inset 0 0 0 2px var(--gold);display:flex;flex-direction:column;gap:10px}
+.cap{font:700 11px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0}
+.hero .row{display:flex;align-items:flex-end;gap:14px}
+.hero .big{font:400 66px/.8 var(--n);color:#fff}
+.hero .row div{display:flex;flex-direction:column;gap:6px;padding-bottom:4px}
+.hero .row b{font:700 15px/1 var(--f)}
+.hero .row span.s{font:600 13px/1.2 var(--f);color:var(--mut)}
+.hero p{margin:0;font:500 14.5px/1.4 var(--f);color:#c4cfd1}
+.hero p em{font-style:normal;color:var(--cream);font-weight:700}
+.up{color:var(--teal)}.dn{color:var(--red)}.eq{color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:0;padding:9px 12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font:700 13px/1 var(--f);color:var(--mut);cursor:pointer}
+.chips button.on{background:var(--gold);color:#1b2b34;box-shadow:none}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kp div{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);padding:11px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.kp b{font:400 32px/.9 var(--n);color:#fff;white-space:nowrap}.kp b small{font-size:17px}
+.kp span{font:600 12px/1.2 var(--f);color:var(--mut)}
+.kp em{font:700 12.5px/1 var(--f);font-style:normal}
+.card{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);padding:14px}
+.card h2{margin:0 0 3px;font:700 16px/1.15 var(--f);color:#fff}
+.card p.d{margin:0 0 12px;color:var(--mut);font:500 13px/1.35 var(--f)}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:600 19px var(--f);fill:var(--dim)}
+.lg{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font:600 12px/1 var(--f);color:var(--mut)}.lg i{display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:3px}
+.ins{display:flex;flex-direction:column;gap:8px}
+.in{display:flex;gap:12px;padding:12px;background:var(--panel);box-shadow:inset 3px 0 0 var(--c),inset 0 0 0 1px var(--line)}
+.in .v{flex:none;width:58px;font:400 29px/.9 var(--n);color:var(--c)}
+.in div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.in b{font:700 15px/1.2 var(--f)}
+.in span{font:500 13px/1.3 var(--f);color:var(--mut)}
+details{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+summary{list-style:none;display:flex;align-items:center;gap:10px;padding:15px 14px;cursor:pointer;font:700 15px/1.1 var(--f)}
+summary::-webkit-details-marker{display:none}
+summary b{flex:1}
+summary span{font:600 12.5px/1.2 var(--f);color:var(--mut);text-align:right}
+summary svg{flex:none;width:9px;height:14px;color:var(--dim);transition:transform .15s}
+details[open] summary svg{transform:rotate(90deg)}
+details .in2{padding:0 14px 14px}
+details p.d{margin:0 0 10px;color:var(--mut);font:500 13px/1.35 var(--f)}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0;font:600 13.5px/1.2 var(--f)}.row .n{flex:none;width:104px;color:var(--ink)}.row .t{flex:1;height:12px;background:var(--bg)}.row .t i{display:block;height:100%}.row .v{flex:none;width:56px;text-align:right;font:400 19px/1 var(--n)}
+.fun{display:flex;flex-direction:column;gap:6px}.fun div{position:relative;height:40px;background:var(--bg);display:flex;align-items:center;padding:0 10px;font:700 13.5px/1 var(--f)}.fun div i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);opacity:.22}.fun div span{position:relative;flex:1}.fun div b{position:relative;font:400 19px/1 var(--n)}
+.note{margin:10px 0 0;color:var(--mut);font:500 13px/1.35 var(--f)}.note b{color:var(--ink);font-weight:700}
+.msg{padding:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);color:var(--mut)}
+input.key{width:100%;height:48px;border:0;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);color:var(--ink);font:600 16px var(--f);padding:0 12px;margin:10px 0}
+.btn{border:0;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:700 13px/1 var(--f);padding:11px 14px;cursor:pointer}
 .btn.on{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.k{background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);padding:12px 12px 10px}
-.k b{display:block;font:800 28px/1 var(--f);letter-spacing:-.02em}.k.hot b{color:var(--gold)}
-.k span{display:block;margin-top:6px;color:var(--mut);font-size:12px}
-.card{background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);padding:14px;margin-bottom:12px}
-.card h2{margin:0 0 2px;font:800 15px/1.2 var(--f)}.card p.d{margin:0 0 12px;color:var(--mut);font-size:12.5px}
-.big{margin:0 0 12px;padding:14px;background:#1b2b34;box-shadow:inset 0 0 0 2px var(--gold);font:700 16px/1.35 var(--f)}
-.big em{font-style:normal;color:var(--gold)}
-svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:600 10px var(--f);fill:var(--mut)}
-.row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}.row .n{flex:none;width:96px;color:var(--ink)}.row .t{flex:1;height:14px;background:#0b1317}.row .t i{display:block;height:100%}.row .v{flex:none;width:64px;text-align:right;font-weight:700}
-.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;margin-right:6px}
-.fun{display:flex;flex-direction:column;gap:6px}.fun div{position:relative;height:38px;background:#0b1317;display:flex;align-items:center;padding:0 10px;font-size:13px;font-weight:700}.fun div i{position:absolute;left:0;top:0;bottom:0;background:var(--teal);opacity:.35}.fun div span{position:relative;flex:1}.fun div b{position:relative}
-.msg{padding:18px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);margin:20px 0;color:var(--mut)}
-input.key{width:100%;height:48px;border:0;background:#0b1317;box-shadow:inset 0 0 0 2px var(--line);color:var(--ink);font:600 16px var(--f);padding:0 12px;margin:10px 0}
-.back{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;margin:0 0 8px;background:var(--gold);color:#1b2b34;font:800 14px/1 var(--f);text-decoration:none}
-.foot{margin-top:18px;color:var(--mut);font-size:12px}
+.foot{display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-top:4px;color:var(--dim);font:500 12px/1.4 var(--f)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
-<a class="back" href="/">‹ Retour au jeu</a>
-<h1>Les Joutes · Stats</h1>
+<div class="top"><a href="/">‹ Retour au jeu</a><span class="live off" id="live"><i></i><b>·</b> en jeu maintenant</span></div>
+<h1>Tes joueurs</h1>
 <p class="sub" id="sub">Chargement…</p>
-<div id="app"></div>
+<div id="app" style="margin-top:14px"></div>
 <script>
 (function(){
 'use strict';
 var SRV = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? 'http://127.0.0.1:8787' : 'https://lesjoutes.patrick-morvan21.workers.dev';
 var $ = function (id) { return document.getElementById(id); };
-var days = 14, last = null;
+var PER = [[1, 'Aujourd’hui'], [7, '7 jours'], [30, '30 jours'], [90, '90 jours']];
+var days = 7, last = null;
+try { var dd = +localStorage.getItem('ddl-stat-days'); if (PER.some(function (p) { return p[0] === dd; })) days = dd; } catch (e) {}
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
 function post(path, body) { return fetch(SRV + path, { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.status = r.status; return d; }); }); }
-var N = function (x) { return (x || 0).toLocaleString('fr-FR'); };
-function dur(s) { s = Math.round(s || 0); if (s < 60) return s + ' s'; var m = Math.floor(s / 60); if (m < 60) return m + ' min' + (s % 60 >= 30 && m < 10 ? ' 30' : ''); return Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
+var N = function (x) { return Math.round(x || 0).toLocaleString('fr-FR'); };
+var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+function dur(s) { s = Math.round(s || 0); if (s < 60) return s + ' s'; var m = Math.floor(s / 60); if (m < 60) return m + ' min'; return Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
+function durHtml(s) { s = Math.round(s || 0); if (s < 60) return s + '<small>s</small>'; var m = Math.floor(s / 60); if (m < 60) return m + '<small>min</small>'; return Math.floor(m / 60) + '<small>h</small>' + String(m % 60).padStart(2, '0'); }
 var pct = function (a, b) { return b ? Math.round(100 * a / b) : 0; };
-function bars(list, color) { var mx = Math.max.apply(null, list.map(function (r) { return r.v; }).concat([1])); return list.map(function (r) { return '<div class="row"><span class="n">' + r.n + '</span><span class="t"><i style="width:' + Math.max(r.v ? 3 : 0, 100 * r.v / mx) + '%;background:' + (r.c || color || 'var(--gold)') + '"></i></span><span class="v">' + (r.t || N(r.v)) + '</span></div>'; }).join(''); }
-function chart(rows) {
-  var W = 700, H = 190, L = 30, B = 24, T = 10, n = rows.length, mx = Math.max.apply(null, rows.map(function (r) { return r.sessions; }).concat([1])), mm = Math.max.apply(null, rows.map(function (r) { return r.secs / 60; }).concat([1]));
-  var bw = (W - L) / n, s = '';
-  for (var g = 0; g <= 2; g++) { var y = T + (H - B - T) * (1 - g / 2); s += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#26363e"/><text x="0" y="' + (y + 3) + '">' + Math.round(mx * g / 2) + '</text>'; }
-  var pts = [];
-  rows.forEach(function (r, i) { var h = (H - B - T) * r.sessions / mx, x = L + i * bw; s += '<rect x="' + (x + bw * .18) + '" y="' + (H - B - h) + '" width="' + (bw * .64) + '" height="' + Math.max(h, r.sessions ? 2 : 0) + '" fill="#d5bf7b"/>'; pts.push((x + bw / 2) + ',' + (T + (H - B - T) * (1 - (r.secs / 60) / mm))); if (n <= 16 || i % 2 === 0) s += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + r.d.slice(8) + '/' + r.d.slice(5, 7) + '</text>'; });
-  s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#5fb7a6" stroke-width="2.5"/>';
-  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Sessions et minutes jouées par jour">' + s + '</svg><div class="leg"><span><i style="background:#d5bf7b"></i>Joueurs ce jour-là (ouvertures du jeu)</span><span><i style="background:#5fb7a6"></i>Minutes jouées (max ' + Math.round(mm) + ')</span></div>';
+function addDays(iso, n) { var p = iso.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return d.toISOString().slice(0, 10); }
+function frDay(iso) { var p = iso.split('-'); return p[2] + '/' + p[1]; }
+var CHV = '<svg viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M1.5 1.5l5.5 5.5-5.5 5.5"/></svg>';
+function delta(cur, prev, unit, invert) {
+  if (prev == null || !isFinite(prev)) return '';
+  var cls, txt;
+  if (unit === 'pts') { var dp = Math.round(cur - prev); cls = dp > 0 ? 'up' : dp < 0 ? 'dn' : 'eq'; txt = (dp > 0 ? '▲ ' : dp < 0 ? '▼ ' : '= ') + Math.abs(dp) + ' pt' + (Math.abs(dp) > 1 ? 's' : ''); }
+  else if (unit === 'min') { var dm = Math.round((cur - prev) / 60); cls = dm > 0 ? 'up' : dm < 0 ? 'dn' : 'eq'; txt = (dm > 0 ? '▲ ' : dm < 0 ? '▼ ' : '= ') + Math.abs(dm) + ' min'; }
+  else { if (!prev) return cur ? '<em class="up">nouveau</em>' : ''; var r = Math.round(100 * (cur - prev) / prev); cls = r > 0 ? 'up' : r < 0 ? 'dn' : 'eq'; txt = (r > 0 ? '▲ ' : r < 0 ? '▼ ' : '= ') + Math.abs(r) + ' %'; }
+  if (invert && cls !== 'eq') cls = cls === 'up' ? 'dn' : 'up';
+  return '<em class="' + cls + '">' + txt + '</em>';
 }
-function hoursChart(h) { var W = 700, H = 110, mx = Math.max.apply(null, h.concat([1])), bw = W / 24, s = ''; h.forEach(function (v, i) { var hh = (H - 22) * v / mx; s += '<rect x="' + (i * bw + 2) + '" y="' + (H - 18 - hh) + '" width="' + (bw - 4) + '" height="' + Math.max(hh, v ? 2 : 0) + '" fill="#9b7fd1"/>'; if (i % 3 === 0) s += '<text x="' + (i * bw + bw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + i + ' h</text>'; }); return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Heures de jeu">' + s + '</svg>'; }
-function render(d) {
-  last = d; var t = d.total, pr = d.players || {}, ks = {}; d.byKind.forEach(function (r) { ks[r.w] = r; });
-  var solo = (ks.solo || {}).n || 0, tab = (ks.table || {}).n || 0, starts = solo + tab, ends = {}; d.ends.forEach(function (r) { ends[r.w] = r; });
-  var fin = ((ends.win || {}).n || 0) + ((ends.lose || {}).n || 0), quit = (ends.quit || {}).n || 0, endsAll = fin + quit;
-  var avgSess = t.sessions ? t.secs / t.sessions : 0, joined = {}; d.joins.forEach(function (r) { joined[r.w] = r.n; });
-  var tablesMade = d.perDay.reduce(function (a, r) { return a + (r.tables || 0); }, 0), joinsAll = d.perDay.reduce(function (a, r) { return a + (r.joins || 0); }, 0);
-  var h = '';
-  h += '<div class="bar"><div class="seg" id="per">' + [7, 14, 30, 90].map(function (x) { return '<button data-d="' + x + '"' + (x === days ? ' class="on"' : '') + '>' + x + ' j</button>'; }).join('') + '</div><button class="btn" id="rf">Actualiser</button><button class="btn' + (ls('ddl-stat-me') === '1' ? ' on' : '') + '" id="me">' + (ls('ddl-stat-me') === '1' ? 'Mes parties comptées' : 'Mes parties ignorées') + '</button></div>';
-  var real = d.tableSizes.reduce(function (a, r) { return a + (r.a >= 2 ? r.n : 0); }, 0);
-  if (starts) h += '<p class="big">Sur <em>' + N(starts) + '</em> parties lancées, <em>' + pct(solo, starts) + ' %</em> sont en solo contre des bots et <em>' + pct(tab, starts) + ' %</em> à une table, dont <em>' + N(real) + '</em> avec au moins 2 vrais joueurs.</p>';
-  else h += '<p class="big">Pas encore de partie sur cette période. Les chiffres arrivent dès que quelqu’un joue.</p>';
-  h += '<div class="grid">' +
-    '<div class="k hot"><b>' + N((d.now || {}).online) + '</b><span>en jeu maintenant (5 min)</span></div>' +
-    '<div class="k hot"><b>' + N(pr.h24) + '</b><span>joueurs connectés sur 24 h</span></div>' +
-    '<div class="k"><b>' + N(t.sessions) + '</b><span>ouvertures du jeu (' + days + ' j)</span></div>' +
-    '<div class="k"><b>' + dur(avgSess) + '</b><span>temps moyen par ouverture</span></div>' +
-    '<div class="k"><b>' + N(starts) + '</b><span>parties lancées</span></div>' +
-    '<div class="k"><b>' + pct(fin, endsAll) + ' %</b><span>parties jouées jusqu’au bout</span></div>' +
-    '<div class="k"><b>' + N(pr.d7) + '</b><span>joueurs connectés sur 7 j</span></div>' +
-    '<div class="k"><b>' + N(pr.joueurs) + '</b><span>profils créés en tout</span></div></div>';
-  h += '<div class="card"><h2>Fréquentation par jour</h2><p class="d">Combien d’ouvertures du jeu, et combien de minutes jouées.</p>' + (d.perDay.length ? chart(d.perDay) : '<p class="d">Rien à montrer pour l’instant.</p>') + '</div>';
-  h += '<div class="card"><h2>Du clic à la table entre amis</h2><p class="d">Sur les ouvertures du jeu : combien lancent une partie, jouent à une table, ou invitent / rejoignent.</p><div class="fun">' +
-    [['Ont ouvert le jeu', t.sessions], ['Ont lancé une partie', t.played], ['Ont joué à une table', t.withTable], ['Ont créé ou rejoint une table', t.social]].map(function (r) { return '<div><i style="width:' + pct(r[1], t.sessions) + '%"></i><span>' + r[0] + '</span><b>' + N(r[1]) + ' · ' + pct(r[1], t.sessions) + ' %</b></div>'; }).join('') + '</div></div>';
-  h += '<div class="card"><h2>Seul ou à plusieurs ?</h2><p class="d">Parties lancées en solo contre des bots, ou à une table.</p>' + bars([{ n: 'Solo, bots', v: solo, c: 'var(--orange)' }, { n: 'À une table', v: tab, c: 'var(--teal)' }]) +
-    '<p class="d" style="margin-top:12px">Taille des tables (joueurs réels) :</p>' + (d.tableSizes.length ? bars(d.tableSizes.map(function (r) { return { n: r.a + ' joueur' + (r.a > 1 ? 's' : ''), v: r.n, c: 'var(--teal)' }; })) : '<p class="d">Aucune table lancée encore.</p>') +
-    '<p class="d" style="margin-top:10px">Tables créées : <b style="color:var(--ink)">' + N(tablesMade) + '</b> · rejointes : <b style="color:var(--ink)">' + N(joinsAll) + '</b> (code ' + N(joined.code) + ', lien ' + N(joined.lien) + ', ami ' + N(joined.ami) + ')</p></div>';
+function bars(list, color) { var mx = Math.max.apply(null, list.map(function (r) { return r.v; }).concat([1])); return list.map(function (r) { return '<div class="row"><span class="n">' + r.n + '</span><span class="t"><i style="width:' + Math.max(r.v ? 3 : 0, 100 * r.v / mx) + '%;background:' + (r.c || color || 'var(--gold)') + '"></i></span><span class="v">' + (r.t || N(r.v)) + '</span></div>'; }).join(''); }
+// the visits of each day: this period (gold) against the one before (dashed)
+function area(cur, prev, labels) {
+  var W = 600, H = 150, n = cur.length; if (n < 2) return '';
+  var mx = Math.max.apply(null, cur.concat(prev || []).concat([1])) * 1.12, step = W / (n - 1);
+  var pt = function (v, i) { return (i * step).toFixed(1) + ',' + (H - v / mx * H).toFixed(1); };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + (H + 28) + '" role="img" aria-label="Visites par jour">';
+  for (var g = 1; g <= 2; g++) { var y = H - H * g / 3; s += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#1e2d35"/>'; }
+  s += '<path d="M0,' + H + ' L' + cur.map(pt).join(' L') + ' L' + W + ',' + H + ' Z" fill="#d5bf7b" fill-opacity=".16"/>';
+  if (prev && prev.length === n) s += '<polyline points="' + prev.map(pt).join(' ') + '" fill="none" stroke="#5f747a" stroke-width="2.5" stroke-dasharray="6 6"/>';
+  s += '<polyline points="' + cur.map(pt).join(' ') + '" fill="none" stroke="#d5bf7b" stroke-width="3"/>';
+  var lx = (n - 1) * step, ly = H - cur[n - 1] / mx * H; s += '<rect x="' + (lx - 5) + '" y="' + (ly - 5) + '" width="10" height="10" fill="#d5bf7b"/>';
+  s += '<text x="0" y="' + (H + 22) + '">' + labels[0] + '</text><text x="' + W + '" y="' + (H + 15) + '" text-anchor="end">' + labels[1] + '</text>';
+  return s + '</svg>';
+}
+function hoursChart(h) { var W = 600, H = 130, mx = Math.max.apply(null, h.concat([1])), bw = W / 24, s = ''; h.forEach(function (v, i) { var hh = (H - 30) * v / mx; s += '<rect x="' + (i * bw + 2) + '" y="' + (H - 26 - hh) + '" width="' + (bw - 4) + '" height="' + Math.max(hh, v ? 2 : 0) + '" fill="#9b7fd1"/>'; if (i % 3 === 0) s += '<text x="' + (i * bw + bw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + i + ' h</text>'; }); return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Heures de jeu">' + s + '</svg>'; }
+// the figures of one answer
+function sums(d) {
+  var ks = {}, ends = {}; (d.byKind || []).forEach(function (r) { ks[r.w] = r; }); (d.ends || []).forEach(function (r) { ends[r.w] = r; });
+  var win = (ends.win || {}).n || 0, lose = (ends.lose || {}).n || 0, quit = (ends.quit || {}).n || 0;
+  return { sessions: d.total.sessions || 0, secs: d.total.secs || 0, played: d.total.played || 0, solo: (ks.solo || {}).n || 0, tab: (ks.table || {}).n || 0, win: win, lose: lose, quit: quit, ends: ends };
+}
+// visits per day over a window ending today (days without visits count 0)
+function daily(d, n, end) { var m = {}; (d.perDay || []).forEach(function (r) { m[r.d] = r; }); var out = []; for (var i = n - 1; i >= 0; i--) { var k = addDays(end, -i); out.push(m[k] ? m[k].sessions || 0 : 0); } return out; }
+function render(R) {
+  last = R;
+  var d = R.cur, t = d.total, pr = d.players || {}, S = sums(d), today = d.today;
+  // the period before, when the server gave exactly twice the period
+  var P = null;
+  if (R.dbl && R.dbl.ok && R.dbl.from === addDays(today, -(2 * days - 1))) { var D2 = sums(R.dbl); P = {}; for (var k in S) if (typeof S[k] === 'number') P[k] = D2[k] - S[k]; }
+  var live = (d.now || {}).online || 0;
+  $('live').className = 'live' + (live ? '' : ' off'); $('live').innerHTML = '<i></i><b>' + N(live) + '</b> en jeu maintenant';
+  var now = new Date();
+  $('sub').innerHTML = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, function (c) { return c.toUpperCase(); }) + ' · mis à jour à ' + now.getHours() + ' h ' + String(now.getMinutes()).padStart(2, '0') + ' · <button type="button" id="rf">Actualiser</button>';
+  // today
+  var two = daily(R.chart, 14, today), tdy = two[13], yst = two[12], best = tdy > 0 && tdy >= Math.max.apply(null, two);
+  var T = R.today && R.today.ok ? sums(R.today) : null, tTables = 0; if (R.today && R.today.ok) (R.today.perDay || []).forEach(function (r) { tTables += r.tables || 0; });
+  var h = '<div class="hero"><p class="cap">Aujourd’hui</p><div class="row"><span class="big">' + N(tdy) + '</span><div>' + (yst || tdy ? '<b class="' + (tdy > yst ? 'up' : tdy < yst ? 'dn' : 'eq') + '">' + (yst ? (tdy === yst ? '= comme hier' : (tdy > yst ? '▲ ' : '▼ ') + Math.abs(Math.round(100 * (tdy - yst) / yst)) + ' % vs hier') : 'hier : aucune visite') + '</b>' : '') + '<span class="s">visite' + (tdy > 1 ? 's' : '') + ' du jeu · ' + N(pr.h24) + ' joueur' + (pr.h24 > 1 ? 's' : '') + ' sur 24 h</span></div></div>';
+  var said = [];
+  if (best && tdy > 2) said.push('Ta meilleure journée des deux dernières semaines.');
+  if (T && T.sessions) said.push('<em>' + pct(T.played, T.sessions) + ' %</em> ont lancé une partie' + (tTables ? ', et <em>' + N(tTables) + '</em> table' + (tTables > 1 ? 's ont' : ' a') + ' été créée' + (tTables > 1 ? 's' : '') + ' pour jouer à plusieurs.' : '.'));
+  if (!tdy) said.push('Personne n’a encore ouvert le jeu aujourd’hui.');
+  h += '<p>' + said.join(' ') + '</p></div>';
+  // the period
+  h += '<div class="chips" id="per">' + PER.map(function (p) { return '<button type="button" data-d="' + p[0] + '"' + (p[0] === days ? ' class="on"' : '') + '>' + p[1] + '</button>'; }).join('') + '</div>';
+  var avg = S.sessions ? S.secs / S.sessions : 0, pAvg = P && P.sessions ? P.secs / P.sessions : null;
+  var endsAll = S.win + S.lose + S.quit, finR = pct(S.win + S.lose, endsAll), pEnds = P ? P.win + P.lose + P.quit : 0, pFin = P && pEnds ? pct(P.win + P.lose, pEnds) : null;
+  var cmp = days === 1 ? 'vs hier' : 'vs les ' + days + ' j d’avant';
+  h += '<div class="kp">' +
+    '<div><b>' + N(S.sessions) + '</b><span>visites · ' + N(pr.d7) + ' joueurs sur 7 j</span>' + (P ? delta(S.sessions, P.sessions) : '') + '</div>' +
+    '<div><b>' + durHtml(avg) + '</b><span>temps moyen d’une visite</span>' + (pAvg != null ? delta(avg, pAvg, 'min') : '') + '</div>' +
+    '<div><b>' + (endsAll ? finR + '<small>%</small>' : '—') + '</b><span>parties jouées jusqu’au bout</span>' + (endsAll && pFin != null ? delta(finR, pFin, 'pts') : '') + '</div></div>';
+  // the curve
+  var n = days === 1 ? 7 : days, curD = daily(days >= 7 ? R.dbl || d : R.chart, n, today), prevD = (days >= 7 && P) ? daily(R.dbl, 2 * n, today).slice(0, n) : null;
+  if (days === 1) { curD = two.slice(7); prevD = two.slice(0, 7); }
+  var cs = curD.reduce(function (a, b) { return a + b; }, 0), ps = prevD ? prevD.reduce(function (a, b) { return a + b; }, 0) : 0;
+  var wlab = days === 1 || days === 7 ? 'Cette semaine' : 'Ces ' + n + ' jours', plab = days === 1 || days === 7 ? 'Semaine d’avant' : 'Les ' + n + ' d’avant';
+  h += '<div class="card"><h2>Visites par jour</h2><p class="d">' + (days === 1 ? 'Les 7 derniers jours, comparés aux 7 d’avant.' : 'Les ' + n + ' derniers jours' + (prevD ? ', comparés aux ' + n + ' d’avant.' : '.')) + '</p>' +
+    area(curD, prevD, [frDay(addDays(today, -(n - 1))), 'Aujourd’hui']) +
+    '<div class="lg"><span><i style="background:#d5bf7b"></i>' + wlab + ' · ' + N(cs) + '</span>' + (prevD ? '<span><i style="background:#5f747a"></i>' + plab + ' · ' + N(ps) + '</span>' : '') + '</div></div>';
+  // what to remember
+  var ins = [], bk = d.buckets || [0, 0, 0, 0, 0], bAll = bk.reduce(function (a, b) { return a + b; }, 0);
+  if (bAll >= 5 && pct(bk[0], bAll) >= 12) ins.push({ c: 'var(--red)', v: pct(bk[0], bAll) + '%', b: 'repartent en moins d’une minute', s: N(bk[0]) + ' visites sur ' + N(bAll) + ' : l’accueil ne les accroche pas encore.' });
+  var hr = d.hours || [], hAll = hr.reduce(function (a, b) { return a + b; }, 0);
+  if (hAll >= 5) { var bi = 0, bv = -1; for (var i = 0; i < 24; i++) { var v = hr[i] + hr[(i + 1) % 24] + hr[(i + 2) % 24]; if (v > bv) { bv = v; bi = i; } } ins.push({ c: 'var(--gold)', v: pct(bv, hAll) + '%', b: 'des visites entre ' + bi + ' h et ' + ((bi + 3) % 24) + ' h', s: 'Le meilleur moment pour publier un Reel ou un défi.' }); }
+  var md = {}; (d.byMode || []).forEach(function (r) { md[r.m] = r.n; }); var mAll = (md.lt || 0) + (md.gem || 0) + (md.farm || 0);
+  if (mAll >= 5) ins.push({ c: 'var(--teal)', v: pct((md.gem || 0) + (md.farm || 0), mAll) + '%', b: 'des parties en Gem TD ou Fusion TD', s: 'Line Towers : ' + N(md.lt || 0) + ' parties sur ' + N(mAll) + '.' });
+  var real = (d.tableSizes || []).reduce(function (a, r) { return a + (r.a >= 2 ? r.n : 0); }, 0);
+  if (ins.length < 3 && real) ins.push({ c: 'var(--teal)', v: N(real), b: 'tables avec au moins 2 vrais joueurs', s: 'Sur ' + N(S.tab) + ' parties lancées à une table.' });
+  if (ins.length) h += '<div><p class="cap" style="margin:0 0 8px">À retenir</p><div class="ins">' + ins.slice(0, 3).map(function (x) { return '<div class="in" style="--c:' + x.c + '"><span class="v">' + x.v + '</span><div><b>' + x.b + '</b><span>' + x.s + '</span></div></div>'; }).join('') + '</div></div>';
+  // the details, folded
   var lab = { lt: 'Line Towers', gem: 'Gem TD', farm: 'Fusion TD' }, col = { lt: 'var(--gold)', gem: 'var(--violet)', farm: 'var(--orange)' };
-  h += '<div class="card"><h2>Modes joués</h2><p class="d">Parties lancées par mode (Gem TD et Fusion TD : VIP seulement pour l’instant).</p>' + bars(['lt', 'gem', 'farm'].map(function (m) { var r = d.byMode.filter(function (x) { return x.m === m; })[0]; return { n: lab[m], v: r ? r.n : 0, c: col[m] }; })) + '</div>';
-  h += '<div class="card"><h2>Parties finies, perdues, abandonnées</h2><p class="d">Line Towers uniquement (les deux autres modes ne signalent pas encore leur fin).</p>' + bars([{ n: 'Gagnées', v: (ends.win || {}).n || 0, c: 'var(--teal)' }, { n: 'Perdues', v: (ends.lose || {}).n || 0, c: 'var(--red)' }, { n: 'Quittées', v: quit, c: 'var(--mut)' }]) +
-    (endsAll ? '<p class="d" style="margin-top:10px">Durée moyenne d’une partie finie : <b style="color:var(--ink)">' + dur((((ends.win || {}).secs || 0) * ((ends.win || {}).n || 0) + ((ends.lose || {}).secs || 0) * ((ends.lose || {}).n || 0)) / Math.max(1, fin)) + '</b></p>' : '') + '</div>';
-  h += '<div class="card"><h2>Combien de temps on reste</h2><p class="d">Durée de chaque ouverture du jeu.</p>' + bars(['Moins d’1 min', '1 à 5 min', '5 à 15 min', '15 à 30 min', 'Plus de 30 min'].map(function (n, i) { return { n: n, v: d.buckets[i], c: i < 2 ? 'var(--red)' : i < 3 ? 'var(--gold)' : 'var(--teal)' }; })) + '</div>';
-  h += '<div class="card"><h2>À quelle heure on joue</h2><p class="d">Heure de Paris, ouvertures du jeu sur la période.</p>' + hoursChart(d.hours) + '</div>';
-  h += '<div class="card"><h2>Où on joue</h2><p class="d">Ouvertures par support.</p>' + bars([['web', 'Site (Safari…)'], ['icone', 'Icône d’accueil'], ['appli', 'App']].map(function (x) { var r = d.plat.filter(function (p) { return p.p === x[0]; })[0]; return { n: x[1], v: r ? r.n : 0 }; })) + '</div>';
-  h += '<p class="foot">Données anonymes : un identifiant tiré au hasard à chaque ouverture, jamais lié à un profil, à un nom ou à une adresse. Mis à jour le ' + new Date().toLocaleString('fr-FR') + '. Tes propres parties ne sont pas comptées, sauf si tu actives « Mes parties comptées ».</p>';
-  $('app').innerHTML = h; $('sub').textContent = 'Du ' + d.from.split('-').reverse().join('/') + ' au ' + d.today.split('-').reverse().join('/');
-  $('per').onclick = function (e) { var b = e.target.closest('button'); if (b) { days = +b.dataset.d; load(); } };
+  var fold = function (title, sum, body) { return '<details><summary><b>' + title + '</b><span>' + sum + '</span>' + CHV + '</summary><div class="in2">' + body + '</div></details>'; };
+  h += fold('Le parcours des joueurs', pct(S.played, S.sessions) + ' % lancent une partie', '<p class="d">Sur les visites : combien lancent une partie, jouent à une table, ou invitent / rejoignent.</p><div class="fun">' +
+    [['Ont ouvert le jeu', t.sessions], ['Ont lancé une partie', t.played], ['Ont joué à une table', t.withTable], ['Ont créé ou rejoint une table', t.social]].map(function (r) { return '<div><i style="width:' + pct(r[1], t.sessions) + '%"></i><span>' + r[0] + '</span><b>' + N(r[1]) + ' · ' + pct(r[1], t.sessions) + ' %</b></div>'; }).join('') + '</div>');
+  h += fold('Les modes', mAll ? 'Line Towers ' + pct(md.lt || 0, mAll) + ' %' : 'aucune partie', bars(['lt', 'gem', 'farm'].map(function (m) { return { n: lab[m], v: md[m] || 0, c: col[m] }; })));
+  var tablesMade = (d.perDay || []).reduce(function (a, r) { return a + (r.tables || 0); }, 0), joinsAll = (d.perDay || []).reduce(function (a, r) { return a + (r.joins || 0); }, 0), joined = {}; (d.joins || []).forEach(function (r) { joined[r.w] = r.n; });
+  h += fold('Seul ou à plusieurs', N(real) + ' table' + (real > 1 ? 's' : '') + ' à 2 joueurs ou plus', bars([{ n: 'Solo, bots', v: S.solo, c: 'var(--orange)' }, { n: 'À une table', v: S.tab, c: 'var(--teal)' }]) +
+    '<p class="d" style="margin:12px 0 0">Taille des tables (joueurs réels) :</p>' + ((d.tableSizes || []).length ? bars(d.tableSizes.map(function (r) { return { n: r.a + ' joueur' + (r.a > 1 ? 's' : ''), v: r.n, c: 'var(--teal)' }; })) : '<p class="d">Aucune table lancée.</p>') +
+    '<p class="note">Tables créées : <b>' + N(tablesMade) + '</b> · rejointes : <b>' + N(joinsAll) + '</b> (code ' + N(joined.code) + ', lien ' + N(joined.lien) + ', ami ' + N(joined.ami) + ')</p>');
+  var fins = (S.ends.win || {}), fl = (S.ends.lose || {});
+  h += fold('Combien de temps on reste', 'moyenne ' + dur(avg), '<p class="d">Durée de chaque visite.</p>' + bars(['Moins d’1 min', '1 à 5 min', '5 à 15 min', '15 à 30 min', 'Plus de 30 min'].map(function (nm, i) { return { n: nm, v: bk[i] || 0, c: i < 2 ? 'var(--red)' : i < 3 ? 'var(--gold)' : 'var(--teal)' }; })) +
+    '<p class="d" style="margin:14px 0 0">Fins de partie (Line Towers) :</p>' + bars([{ n: 'Gagnées', v: S.win, c: 'var(--teal)' }, { n: 'Perdues', v: S.lose, c: 'var(--red)' }, { n: 'Quittées', v: S.quit, c: 'var(--mut)' }]) +
+    (S.win + S.lose ? '<p class="note">Durée moyenne d’une partie finie : <b>' + dur(((fins.secs || 0) * S.win + (fl.secs || 0) * S.lose) / Math.max(1, S.win + S.lose)) + '</b></p>' : ''));
+  var pl = {}; (d.plat || []).forEach(function (p) { pl[p.p] = p.n; }); var plAll = (pl.web || 0) + (pl.icone || 0) + (pl.appli || 0);
+  var peak = 0; hr.forEach(function (v, i) { if (v > hr[peak]) peak = i; });
+  h += fold('Heures et supports', (hAll ? 'pic à ' + peak + ' h' : '') + (plAll ? ' · ' + pct(pl.icone || 0, plAll) + ' % par l’icône' : ''), '<p class="d">Heure de Paris, visites sur la période.</p>' + hoursChart(hr) +
+    '<p class="d" style="margin:14px 0 0">Visites par support :</p>' + bars([['web', 'Site (Safari…)'], ['icone', 'Icône d’accueil'], ['appli', 'App']].map(function (x) { return { n: x[1], v: pl[x[0]] || 0 }; })));
+  var me = ls('ddl-stat-me') === '1';
+  h += '<div class="foot"><button class="btn' + (me ? ' on' : '') + '" id="me" type="button">' + (me ? 'Mes parties comptées' : 'Mes parties ignorées') + '</button><span>Du ' + frDay(d.from) + ' au ' + frDay(d.today) + ' · ' + N(pr.joueurs) + ' profils créés en tout. Données anonymes : un identifiant tiré au hasard à chaque visite, jamais lié à un profil, à un nom ou à une adresse.</span></div>';
+  $('app').innerHTML = h;
+  $('per').onclick = function (e) { var b = e.target.closest('button'); if (b) { days = +b.dataset.d; ls('ddl-stat-days', String(days)); load(); } };
   $('rf').onclick = function () { load(); };
   $('me').onclick = function () { ls('ddl-stat-me', ls('ddl-stat-me') === '1' ? '0' : '1'); render(last); };
 }
 function ask(msg) {
   $('sub').textContent = '';
-  $('app').innerHTML = '<div class="msg">' + msg + '<input class="key" id="k" placeholder="Ta clé de récupération" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn on" id="ok">Voir les stats</button></div>';
+  $('app').innerHTML = '<div class="msg">' + msg + '<input class="key" id="k" placeholder="Ta clé de récupération" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn on" id="ok" type="button">Voir les stats</button></div>';
   $('ok').onclick = function () { var v = $('k').value.trim(); if (/^[A-Za-z0-9]{32}$/.test(v)) { ls('ddl-stats-key', v); load(); } else $('k').style.boxShadow = 'inset 0 0 0 2px #c46d5c'; };
 }
 function load() {
   var key = ls('ddl-rkey'); if (!/^[A-Za-z0-9]{32}$/.test(key || '')) key = ls('ddl-stats-key');
   if (!/^[A-Za-z0-9]{32}$/.test(key || '')) { ask('Ouvre cette page depuis le jeu (Mon compte › Statistiques), ou colle ici ta clé de récupération.'); return; }
   $('sub').textContent = 'Chargement…';
-  post('/stats/resume', { key: key, days: days }).then(function (d) {
-    if (d.status === 403) { ls('ddl-stats-key', null); ask('Cette clé n’ouvre pas les statistiques. Utilise la clé du profil de Patrick (Mon compte › Clé de récupération).'); return; }
-    if (!d.ok) { $('sub').textContent = 'Le serveur ne répond pas pour l’instant. Réessaie dans un instant.'; return; }
-    render(d);
+  var q = function (n) { return post('/stats/resume', { key: key, days: n }); };
+  Promise.all([q(days), q(2 * days), days === 1 ? null : q(1), days >= 7 ? null : q(14)]).then(function (a) {
+    var cur = a[0];
+    if (cur.status === 403) { ls('ddl-stats-key', null); ask('Cette clé n’ouvre pas les statistiques. Utilise la clé du profil de Patrick (Mon compte › Clé de récupération).'); return; }
+    if (!cur.ok) { $('sub').textContent = 'Le serveur ne répond pas pour l’instant. Réessaie dans un instant.'; return; }
+    var dbl = a[1] && a[1].ok ? a[1] : null;
+    var R = { cur: cur, dbl: dbl, today: days === 1 ? cur : a[2], chart: days >= 7 ? (days >= 14 ? cur : dbl || cur) : a[3] };
+    // the chart of « Aujourd'hui » needs 14 days: fall back on what came
+    if (!R.chart || !R.chart.ok) R.chart = dbl || cur;
+    render(R);
   }, function () { $('sub').textContent = 'Pas de connexion au serveur.'; });
 }
 load();
