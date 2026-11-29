@@ -26252,7 +26252,7 @@ try { if (WEB && navigator.storage && navigator.storage.persist) navigator.stora
    server, « Lier un appareil ». Patrick, 16 h 04: « je voulais d'abord mettre "prochainement" pour le mode fusion td et gem TD afin de
    communiquer que sur line towers… est-ce possible d'avoir des places VIP pour moi et des potes » ; 16 h 11: « code a taper » ; les invités
    d'un VIP jouent à tout chez lui : « oui » ; « Le profil sur le serveur et « Lier un appareil » : code le tout suite ». */
-const SOON = true;                                                      // Gem TD and Fusion TD: « Prochainement » (the site)
+const SOON = false;                                                     // Gem TD and Fusion TD: « Prochainement » (the site). Patrick, 29/11: « pour le moment, que tout soit gratuit » — everything open for everyone, until the App Store
 const VIP = { on: false, admin: false };
 try { VIP.on = localStorage.getItem('ddl-vip') === '1'; } catch (e) {}
 const srvOK = () => typeof rkOnline === 'function' && rkOnline();
@@ -26305,7 +26305,7 @@ $('modes').addEventListener('click', e => {
 }; }
 { const base = gemGuided; gemGuided = function () { if (!modeOk('gem')) { soonOpen('gem'); return; } return base.apply(this, arguments); }; }
 // the défi du jour: Line Towers from 12/11 while the two modes wait (the same for everyone, the VIPs too: one board a day)
-{ const base = dfModeOf; dfModeOf = function (day, i) { return SOON && day >= '2026-11-12' ? 'lt' : base.apply(this, arguments); };
+{ const base = dfModeOf; dfModeOf = function (day, i) { return day >= '2026-11-12' ? 'lt' : base.apply(this, arguments); /* the défi du jour stays on Line Towers (29/11) */ };
   DF_SEQ.i = -1; DF_SEQ.last = { lt: null, gem: null, farm: null }; DF_SEQ.memo.clear(); }
 
 /* ---------------------------------------------------------------- the profile, kept on the server */
