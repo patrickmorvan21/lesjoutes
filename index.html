@@ -10841,7 +10841,7 @@ function podDraw() {
   const h1 = Math.max(34, Math.min(70, avail * 0.18)), hs = { 1: h1, 2: Math.max(28, h1 * (n === 3 ? 0.69 : 0.63)), 3: Math.max(24, h1 * 0.46) };
   const xs = n === 3 ? { 2: cx - sw * 1.5 - gap, 1: cx - sw / 2, 3: cx + sw / 2 + gap } : { 1: cx - sw / 2, 2: cx - sw / 2 - gap - sw * 0.9 };
   const wOf = r => (n === 2 && r === 2 ? sw * 0.9 : sw);
-  const kk = Math.max(0.22, Math.min(1.25, avail * 0.7 / 267));   // version 114: a little larger
+  const kk = Math.max(0.22, Math.min(1.25, avail * 0.5 / 267   /* version 186: a little smaller */));   // version 114: a little larger
   // the banner first (behind the winner), hung from under the title
   const win = rows[0], bc = podBanner(win.b), bf = podSnap(Math.max(1.5, avail * 0.0135));
   x.drawImage(bc, D(Math.max(10, W / 2 - colW / 2 + 16)), D(top), D((bc._lw || bc.width) * bf), D((bc._lh || bc.height) * bf));   // version 114: on the side
@@ -35814,6 +35814,85 @@ document.addEventListener('visibilitychange', () => { try { if (!BT.el) return; 
 })();
 /* ================================================================ /version 181 */
 
+/* ================================================================ version 186 */
+/* ---------------------------------------------------------------- version 186 · the end of a game up to 8 players (Patrick, 29/11 : « deux colonnes, ton conseil » ; « les médailles j'aime bien »)
+   From 5 players the scores go on two columns of finer lines. The three counts become three medals: the distinctions of the table, each
+   to the best player in it (a player gets one, the one where he stands out most), the three most striking shown, and always yours when
+   you have one. */
+const DIST185 = [
+  ['pillard', 'Le Pillard', 'vies volées', b => b.st ? b.st.stolen | 0 : 0, 'vies', 3],
+  ['assaut', 'L’Assaillant', 'attaques', b => podSent(b), 'att', 5],
+  ['tresor', 'Le Trésorier', 'or gagné', b => podEarned(b), 'or', 100],
+  ['chasse', 'Le Chasseur', 'créatures tuées', b => b.st ? b.st.kills | 0 : 0, 'kill', 20],
+  ['rempart', 'Le Rempart', 'vies gardées', b => b.alive ? Math.max(0, b.lives | 0) : 0, 'heart', 1],
+  ['batis', 'Le Bâtisseur', 'tours posées', b => (b.grid || []).filter(t => t && t.type !== 'wall').length, 'tower', 5],
+  ['forge', 'Le Forgeron', 'tours améliorées', b => (b.grid || []).filter(t => t && t.type !== 'wall' && (t.lvl | 0) > 1).length, 'hammer', 3],
+  ['coffre', 'Le Chanceux', 'coffres ouverts', b => b.st ? b.st.chests | 0 : 0, 'chest', 2],
+];
+const IC185 = (() => {
+  const PX = { kill: ['x......x', 'xx....xx', '.xx..xx.', '..xxxx..', '...xx...', '..xxxx..', '.xx..xx.', 'gg....gg'],
+    heart: ['.rr..rr.', 'rRRrrRRr', 'rRRRRRRr', 'rRRRRRRr', '.rRRRRr.', '..rRRr..', '...rr...'],
+    tower: ['s.s.s.s', 'sssssss', '.sSSSs.', '.sSdSs.', '.sSdSs.', '.sSSSs.', 'sssssss'],
+    hammer: ['.xxxxx.', '.xxxxx.', '...g...', '...g...', '...g...', '...g...', '...g...'],
+    chest: ['bbbbbbbb', 'bBBBBBBb', 'gggggggg', 'bBByyBBb', 'bBBBBBBb', 'bbbbbbbb'] };
+  const C = { x: '#e9edf0', g: '#8a6a48', r: '#8a4a43', R: '#c46d5c', s: '#6f7c82', S: '#aab5ba', d: '#3c474c', b: '#6b4a2c', B: '#a0723f', y: '#e6c35a' };
+  const out = {};
+  for (const k in PX) { try { const m = PX[k], c = document.createElement('canvas'), q = 2; c.width = m[0].length * q; c.height = m.length * q; const x = c.getContext('2d');
+    m.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (C[r[i]]) { x.fillStyle = C[r[i]]; x.fillRect(i * q, j * q, q, q); } });
+    out[k] = `<img class="ic185" src="${c.toDataURL()}" alt="">`; } catch (e) {} }
+  return out;
+})();
+function dist185(rows) {
+  const cand = [];
+  DIST185.forEach((d, k) => {
+    const v = rows.map(r => { try { return d[3](r.b) | 0; } catch (e) { return 0; } });
+    rows.forEach((r, i) => { const best = Math.max(0, ...v.filter((_, j) => j !== i)); if (v[i] > best && v[i] >= (d[5] || 1)) cand.push({ k, i, v: v[i], m: (v[i] - best) / Math.max(1, best) }); });
+  });
+  cand.sort((a, b) => b.m - a.m);
+  const usedK = new Set(), usedP = new Set(), got = [];
+  for (const c of cand) { if (usedK.has(c.k) || usedP.has(c.i)) continue; usedK.add(c.k); usedP.add(c.i); got.push(c); }
+  let show = got.slice(0, 3); const mine = got.find(c => rows[c.i].mine);
+  if (mine && !show.includes(mine)) show = [...show.slice(0, 2), mine];
+  return show.sort((a, b) => b.m - a.m);
+}
+{ const base = podRender; podRender = function () {
+    const r = base.apply(this, arguments);
+    try {
+      const R = PODX.res, plate = $('finPlate'); if (!R || !plate) return r;
+      const n = R.rows.length, ol = plate.querySelector('.fin-rows');
+      if (ol) { ol.classList.toggle('two185', n > 4); ol.style.setProperty('--nr', Math.ceil(n / 2)); }
+      const tiles = plate.querySelector('.fin-tiles'), D = dist185(R.rows);
+      const med = c => { const d = DIST185[c.k], row = R.rows[c.i], ic = IC185[d[4]] || podIcon(d[4]);
+        return `<div class="fin-md${row.mine ? ' me' : ''}"><span class="mi">${ic}</span><span class="mt">${esc(d[1])}</span>` +
+          `<span class="who${row.mine ? ' me' : ''}">${blazonImg(row.m, row.col, 1)}${esc(row.name)}</span><span class="mv"><b>${podNum(c.v)}</b> ${esc(d[2])}</span></div>`; };
+      const html = D.length ? `<div class="fin-mds" style="--c:${D.length}" aria-label="Distinctions">${D.map(med).join('')}</div>` : '';
+      if (tiles) tiles.outerHTML = html; else plate.querySelector('.fin-rec, .fin-rows').insertAdjacentHTML('afterend', html);
+      if (!$('endOv').hidden) podLayout();
+    } catch (e) {}
+    return r;
+}; }
+{ const st = document.createElement('style'); st.textContent = `
+#endOv.fin .fin-rows.two185{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(var(--nr),auto);column-gap:8px;row-gap:1px}
+#endOv.fin .fin-rows.two185 .fin-row{height:23px;gap:7px;padding:0 6px}
+#endOv.fin .fin-rows.two185 .fin-row .rk{width:12px;font-size:19px}
+#endOv.fin .fin-rows.two185 .fin-row .nm{font-size:13.5px}
+#endOv.fin .fin-rows.two185 .fin-row .sc{font-size:20px}
+#endOv.fin .fin-rows.two185 .fin-row img{width:14px;height:auto}
+#endOv.fin .fin-mds{margin-top:10px;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:6px}
+#endOv.fin .fin-md{background:rgba(255,255,255,.055);padding:8px 9px 7px;display:flex;flex-direction:column;gap:4px;min-width:0}
+#endOv.fin .fin-md.me{box-shadow:inset 0 0 0 1.5px rgba(243,211,106,.55);background:rgba(243,211,106,.08)}
+#endOv.fin .fin-md .mi{display:flex;height:16px;align-items:center}#endOv.fin .fin-md .mi img,#endOv.fin .fin-md .mi canvas{height:16px;width:auto;image-rendering:pixelated}
+#endOv.fin .fin-md .mt{font:700 10.5px/1.1 var(--f);letter-spacing:.07em;text-transform:uppercase;color:#f3d36a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#endOv.fin .fin-md .who{display:flex;align-items:center;gap:5px;min-width:0;font:700 13px/1 var(--f);color:#dfe5e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#endOv.fin .fin-md .who.me{color:#f3d36a}
+#endOv.fin .fin-md .mv{font:600 11px/1.1 var(--f);color:var(--muted)}#endOv.fin .fin-md .mv b{font:400 18px/1 var(--fb);color:var(--ink)}
+#endOv.fin.tight .fin-mds{margin-top:6px}#endOv.fin.tight .fin-md{padding:6px 8px 5px;gap:3px}
+`; document.head.appendChild(st); }
+
+// no banner behind the winner any more (Patrick, 29/11 : « ça fait tache »)
+{ const blank = document.createElement('canvas'); blank.width = blank.height = 1; podBanner = function () { return blank; }; }
+
+/* ================================================================ /version 186 */
 useTerrain(TERKEY);
 demo();
 layout(); Object.assign(cam, allCam());
