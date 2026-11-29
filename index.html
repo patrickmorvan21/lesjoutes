@@ -4318,7 +4318,7 @@ $('items').addEventListener('click', e => {
   if (isHouseBoss(sb.dataset.send) && bossFirstTap(sb.dataset.send)) return;
   const k = sb.dataset.send, s = S[k], tk = nextAlive(G.me);
   if (act(['e', k])) { sfx('error'); return; }
-  flyFrom(sb, tk, pc(G.me), s.count || 1, s.size * 26);
+  envoyFx(sb, tk, k, s.count || 1);
 });
 function flyFrom(el, k, color, n, size) {
   const r1 = el.getBoundingClientRect(), chip = k === G.me ? $('meChip') : document.querySelector(`#rivals .who[data-k="${k}"]`);
@@ -17033,7 +17033,7 @@ const SO = $('startOv');   // opaque in every one of its screens: nothing to dra
 function frame(now) {
   HomeBG.tick(now);
   const rdt = advance(now);
-  if (G) { updateCam(rdt); updateFx(rdt); if (SO.hidden && !(GEMX && GEMX.open) && !(typeof FARMX !== 'undefined' && FARMX.open)) { render(); updateUI(); } }
+  if (G) { updateCam(rdt); updateFx(rdt); if (SO.hidden && !(GEMX && GEMX.open) && !(typeof FARMX !== 'undefined' && FARMX.open)) { render(); envoyDraw(rdt); updateUI(); } }
   requestAnimationFrame(frame);
 }
 // a hidden host tab gets no animation frames: keep the shared game ticking anyway
@@ -17487,6 +17487,74 @@ function cosNorm(c) {
   return { tenue: TENUE_WIRE.includes(c.tenue) ? c.tenue : 'bois', motif: MOTIF_WIRE.includes(c.motif) ? c.motif : 'chevrons', title: tl ? tl.n : '', stars: Math.max(0, Math.min(3, c.stars | 0)) };
 }
 // on the network, four characters: outfit, pattern, title (z: none), stars
+/* ================================================================ version 183 · l'envoi se voit (Patrick, 29/11 : « quand ils envoient des créatures, ils savent pas ce qui se passe » ;
+   18 h 24 : « je voyais plus les monstres qui se dirigent à droite » ; 18 h 29 : « les grossir un peu quand même » ; validé 18 h 31)
+   la créature envoyée, en grand, sort du bouton, monte dans ton terrain et file vers le bord de l'écran du côté du terrain visé
+   (à droite d'habitude, à gauche ou en bas selon la table), en laissant une traînée de pixels ; une flèche s'allume sur ce bord. */
+const ENV = { list: [], parts: [], marks: [] };
+function envSide(tk) {   // where the target's field is, seen from yours: a unit vector on the screen
+  const me = G.b[G.me], tb = G.b[tk];
+  let dx = (tb.ox + COLS / 2) - (me.ox + COLS / 2), dy = (tb.oy + ROWS / 2) - (me.oy + ROWS / 2);
+  const L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L];
+}
+function envExit(dir, sx, sy) {   // the point where that way leaves the screen, a little outside
+  const cx = W / 2, cy = (view.top + view.bottom) / 2 - 20;
+  const [dx, dy] = dir, m = 46;
+  const tx = dx > 0.01 ? (W + m - cx) / dx : dx < -0.01 ? (-m - cx) / dx : Infinity;
+  const ty = dy > 0.01 ? (view.bottom - 40 - cy) / dy : dy < -0.01 ? (view.top - m - cy) / dy : Infinity;
+  const t = Math.min(tx, ty); return [cx + dx * t, cy + dy * t];
+}
+function envoyFx(btn, tk, kind, n) {
+  if (tk < 0 || !G) return;
+  const r = btn.getBoundingClientRect(), m = Math.min(n || 1, 4), dir = envSide(tk);
+  const sx0 = r.left + r.width / 2, sy0 = r.top + r.height * 0.35, [ex, ey] = envExit(dir, sx0, sy0);
+  for (let i = 0; i < m; i++) ENV.list.push({ kind, tk, dir, sx: sx0 + (i - (m - 1) / 2) * 12, sy: sy0, ex, ey: ey + (i - (m - 1) / 2) * 16, t: -i * 0.1, dur: 1.05, last: i === m - 1 });
+}
+function envoyDraw(dt) {
+  if (!ENV.list.length && !ENV.parts.length && !ENV.marks.length) return;
+  const t = performance.now() / 1000, sc = cam.z * DPR / CS * 1.8, us = uiScale();   // a little bigger than on the board, so they read in flight
+  for (const p of ENV.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  ENV.parts = ENV.parts.filter(p => p.t < p.ttl);
+  for (const p of ENV.parts) { ctx.globalAlpha = Math.max(0, 1 - p.t / p.ttl); ctx.fillStyle = p.c; const s = Math.round(p.s * DPR); ctx.fillRect(Math.round(p.x * DPR - s / 2), Math.round(p.y * DPR - s / 2), s, s); }
+  ctx.globalAlpha = 1;
+  // the arrow that lights up on the edge where they went
+  for (const k of ENV.marks) {
+    k.t += dt; const a = k.t < 0.15 ? k.t / 0.15 : Math.max(0, 1 - (k.t - 0.15) / 0.7); if (a <= 0) continue;
+    const [dx, dy] = k.dir, horiz = Math.abs(dx) >= Math.abs(dy), sz = 7 * us;
+    const x = horiz ? (dx > 0 ? W - 10 : 10) : Math.max(14, Math.min(W - 14, k.x)), y = horiz ? Math.max(view.top + 14, Math.min(view.bottom - 14, k.y)) : (dy > 0 ? view.bottom - 10 : view.top + 10);
+    ctx.globalAlpha = a; ctx.fillStyle = pc(G.me);
+    for (let j = 0; j < 2; j++) {   // two pixel chevrons
+      const o = (j * 11 + (Math.floor(k.t * 8) % 2) * 3) * (horiz ? -Math.sign(dx) : -Math.sign(dy));
+      for (let q = 0; q < 4; q++) {
+        if (horiz) { const X = (x + o) * DPR + Math.sign(dx) * q * us * 1.4, Y1 = y * DPR - (3 - q) * us * 1.2, Y2 = y * DPR + (3 - q) * us * 1.2;
+          ctx.fillRect(Math.round(X), Math.round(Y1), us * 2, us * 2); ctx.fillRect(Math.round(X), Math.round(Y2), us * 2, us * 2); }
+        else { const Y = (y + o) * DPR + Math.sign(dy) * q * us * 1.4, X1 = x * DPR - (3 - q) * us * 1.2, X2 = x * DPR + (3 - q) * us * 1.2;
+          ctx.fillRect(Math.round(X1), Math.round(Y), us * 2, us * 2); ctx.fillRect(Math.round(X2), Math.round(Y), us * 2, us * 2); }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  ENV.marks = ENV.marks.filter(k => k.t < 0.85);
+  for (const e of ENV.list) {
+    e.t += dt; if (e.t < 0) continue;
+    const u = Math.min(1, e.t / e.dur), k = u * u * (3 - 2 * u) * 0.35 + u * 0.65;
+    // a curve: up out of the bar into your field, then away to the side of the target
+    const horiz = Math.abs(e.dir[0]) >= Math.abs(e.dir[1]);
+    const cx = horiz ? e.sx : e.ex, cy = horiz ? e.ey : e.sy;
+    const x = (1 - k) * (1 - k) * e.sx + 2 * (1 - k) * k * cx + k * k * e.ex, y = (1 - k) * (1 - k) * e.sy + 2 * (1 - k) * k * cy + k * k * e.ey;
+    const x2 = (1 - k) * (1 - k) * e.sx + 2 * (1 - k) * k * cx + k * k * e.ex;
+    if (u > 0.04 && u < 0.99) for (let j = 0; j < 2; j++) ENV.parts.push({ x: x - e.dir[0] * 7 + (Math.random() - 0.5) * 5, y: y - e.dir[1] * 7 + 4 + (Math.random() - 0.5) * 5, vx: -e.dir[0] * (10 + Math.random() * 16), vy: 6 + Math.random() * 10, t: 0, ttl: 0.35 + Math.random() * 0.25, s: Math.random() < 0.3 ? 3.5 : 2.5, c: Math.random() < 0.5 ? '#cfe9f0' : '#8fd3e8' });
+    const grow = u < 0.1 ? 0.6 + u / 0.1 * 0.4 : 1;
+    const face = e.kind === 'crow' || u > 0.35 ? (horiz ? (e.dir[0] > 0 ? 'right' : 'left') : (e.dir[1] > 0 ? 'down' : 'up')) : 'down';
+    let s = creepSprite(e.kind, face, Math.floor(t * 10) & 1, G.me, false);
+    if (!s || !s.cv) s = creepSprite(e.kind, 'down', Math.floor(t * 10) & 1, G.me, false);
+    if (s && s.cv) blitScreen(s, x * DPR, y * DPR, sc * grow);
+    if (u >= 1 && !e.done) { e.done = true; if (e.last) ENV.marks.push({ dir: e.dir, x: e.ex, y: e.ey, t: 0 }); }
+  }
+  ENV.list = ENV.list.filter(e => !e.done);
+}
+/* ================================================================ /version 183 · l'envoi */
+
 const B36 = '0123456789abcdefghijklmnopqrstuvwxyz', B62 = B36 + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function profWireOf(c) {
   const n = cosNorm(c), ti = TITLES.findIndex(t => t.n === n.title);
@@ -31588,6 +31656,75 @@ $('pop').addEventListener('click', e => {
   if (e.target.closest('.pa-x')) { e.stopPropagation(); closePop(); return; }
   const m = e.target.closest('.pa-more'); if (m) { e.stopPropagation(); const d = $('pop').querySelector('.pa-det'); if (d) { d.hidden = !d.hidden; m.textContent = d.hidden ? 'Détails' : 'Moins'; placePop(); } }
 }, true);
+/* ================================================================ version 183 · B, la fiche compacte (Patrick, 29/11, 18 h 18 : « On part sur la B pour interface »)
+   La fiche d'une tour prend la place de Construire / Envoyer, à la même hauteur : nom, rang, dégâts et portée sur une ligne,
+   un gros bouton « Niveau n », « Vendre » à côté ; au niveau 3, les deux formes en cartes comme celles de Construire.
+   La phrase d'aide et « Détails » sortent de la fiche (le tuto les dit). Le bandeau revient à la fermeture. */
+(function () {
+  { const st0 = document.createElement('style'); document.head.appendChild(st0); st0.textContent = `
+.pop.pa.pb{position:fixed;left:0!important;right:0;top:auto!important;bottom:0;width:auto!important;max-width:none;z-index:30;background:#1c2a31;box-shadow:0 -2px 0 #2e4148,0 -8px 24px rgba(0,0,0,.35);padding:10px max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-sizing:border-box}
+body.pb-open #dock{visibility:hidden}
+.pb-hd{display:flex;align-items:center;gap:9px;min-height:38px}
+.pb-hd .pa-pic{flex:none}
+.pb-nm{flex:1;min-width:0}
+.pb-nm b{display:block;font:700 17px/1.05 var(--f);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-nm .pa-pips{margin-top:5px}.pb-nm .pa-pips i{width:12px;height:4px}
+.pb-nm .pa-tag{margin-top:4px}
+.pb-st{font:400 17px/1 var(--fb);color:#c4cfd1;text-align:right;white-space:nowrap}
+.pb-st small{display:block;font:700 9.5px/1 var(--f);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.pb-st + .pb-st{margin-left:10px}
+.pb-x{border:0;background:none;color:var(--muted);font:400 26px/1 var(--ft);padding:0 0 0 8px;cursor:pointer}
+.pb-row{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+.pb-row .pa-up{flex:1;margin:0;height:50px;padding:0 14px}
+.pb-sell{flex:none;width:86px;border:0;background:#27373e;color:var(--muted);font:600 13px/1.1 var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:inset 0 0 0 2px #33474f;cursor:pointer}
+.pb-sell em{font-style:normal;font:400 19px/1 var(--fb);color:#f4d97f}
+.pb-sell em::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:2px}
+.pb-row .pa-card{flex:1;flex-direction:row;align-items:center;text-align:left;gap:8px;padding:8px;min-width:0}
+.pb-row .pa-card .pa-cp{min-height:0;flex:none}
+.pb-row .pa-card .pa-cp .ico,.pb-row .pa-card .pa-cp img{width:calc(var(--w,24) * 1.1px);height:calc(var(--h,30) * 1.1px)}
+.pb-row .pa-card div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pb-row .pa-card b{font:700 14.5px/1.05 var(--f)}
+.pb-row .pa-card .pa-why{font:500 11.5px/1.15 var(--f);-webkit-line-clamp:2}
+.pb-row .pa-card em{font-size:19px}
+.pb-max{flex:1;display:flex;align-items:center;font:500 13.5px/1.3 var(--f);color:#c4cfd1;background:#26363d;padding:8px 10px}
+.pb-row .pact{flex:none}
+`; }
+  const txt = el => (el ? el.textContent : '').replace(/\s+/g, ' ').trim();
+  { const base = paBuild; paBuild = function () {
+      const r = base.apply(this, arguments);
+      const p = $('pop'); p.classList.remove('pb');
+      if (!p.classList.contains('pa')) return r;
+      const t = selTower(), me = paMine(); if (!t || !me) return r;
+      const pic = p.querySelector('.pa-hd .pa-pic'), name = txt(p.querySelector('.pa-tt b')), pips = p.querySelector('.pa-tt .pa-pips, .pa-tt .pa-tag');
+      const st = stat(t, me);
+      if (pic) { pic.style.width = Math.round(parseFloat(pic.style.width) * 0.66) + 'px'; pic.style.height = Math.round(parseFloat(pic.style.height) * 0.66) + 'px'; }
+      const cards = [...p.querySelectorAll('.pa-card')].map(c => {
+        const cp = c.querySelector('.pa-cp'), b = c.querySelector('b'), why = c.querySelector('.pa-why'), em = c.querySelector('em');
+        const n = txt(b).replace(/^Devient\s+/i, '');
+        return `<button class="pa-card" type="button" data-act="${c.dataset.act}" data-evo="${c.dataset.evo}" data-cost="${c.dataset.cost}"${c.disabled ? ' disabled' : ''}><span class="pa-cp">${cp ? cp.innerHTML : ''}</span><div><b>${esc(n)}</b><span class="pa-why">${esc(txt(why).split(',')[0])}</span><em>${esc(txt(em))}</em></div></button>`;
+      });
+      const up = p.querySelector('.pa-up'), sell = p.querySelector('.pa-sell');
+      const others = [...p.querySelectorAll('.pa-row .pact')].map(b => b.outerHTML).join('');
+      const role = txt(p.querySelector('.pa-role'));
+      const sellB = sell ? `<button class="pb-sell" type="button" data-act="x">Vendre<em>${sellValue(t)}</em></button>` : '';
+      const main = cards.length ? cards.join('') : up ? up.outerHTML : `<div class="pb-max">${esc(role || 'Niveau maximum')}</div>`;
+      const keep = p.querySelector('.cs-pop');
+      p.innerHTML = `<div class="pb-hd">${pic ? pic.outerHTML : ''}<div class="pb-nm"><b>${esc(name)}</b>${pips ? pips.outerHTML : ''}</div>` +
+        `<div class="pb-st"><small>Dégâts</small>${Math.round(st.dmg)}</div><div class="pb-st"><small>Portée</small>${st.range.toFixed(1).replace('.', ',')} c.</div>` +
+        `<button class="pa-x pb-x" type="button" aria-label="Fermer">×</button></div><div class="pb-row">${main}${others}${sellB}</div>`;
+      if (keep) p.querySelector('.pb-hd').after(keep);
+      p.classList.add('pb');
+      return r;
+  }; }
+  { const base = placePop; placePop = function () {
+      const p = $('pop'); if (!p.classList.contains('pb') || !G || !G.sel) return base.apply(this, arguments);
+      p.style.left = ''; p.style.top = ''; p.style.width = '';
+  }; }
+  // the bar below hides while the panel is up, and comes back when it closes
+  const sync = () => { const p = $('pop'); document.body.classList.toggle('pb-open', !p.hidden && p.classList.contains('pb')); };
+  new MutationObserver(sync).observe($('pop'), { attributes: true, attributeFilter: ['hidden', 'class'] });
+})();
+/* ================================================================ /version 183 · la fiche */
 
 /* ---------------------------------------------------------------- the masterpiece's golden case in Construire */
 { const base = jtChefButtons; jtChefButtons = function (me) { return hmMaison(me) ? '' : base.apply(this, arguments); }; }
