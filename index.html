@@ -36894,6 +36894,182 @@ html body #defiBtn.rb189:focus-visible{outline:2px solid #e0e5e6;outline-offset:
 })();
 /* ================================================================ /version 189 */
 
+/* ================================================================ version 190 · la première partie de Line Towers : le guide silencieux
+   Patrick, 30/11 : « les gens sont perdus quand ils jouent la première fois à Line Towers ». Choix du jour sur la planche :
+   - la première tour se pose SUR le chemin (« la plupart des gens ne savaient pas ça et construisaient autour ») : une case dorée clignote
+     sur le chemin, l'Archer est déjà choisi ; le chemin s'affiche en pointillés et se redessine à chaque pose (« Chemin 13 → 15 cases ») ;
+   - les 3 objectifs restent affichés, en « 2 · Les étapes reliées » : Pose une tour sur le chemin · Allonge-le avec des murs · Améliore une
+     tour ; ils se cochent seuls, puis « Bien joué » et la liste s'efface ;
+   - deux phrases, une seule fois dans la vie du joueur : une créature passe (« Allonge le chemin avec des murs »), l'or dort (plus de 120
+     pendant 20 s : « améliore une tour ou envoie des créatures », l'onglet Envoyer brille) ;
+   - plus les 9 bulles de la partie guidée : la statue, les familles et le chef-d'œuvre attendent les parties suivantes.
+   Sur l'accueil (« B ») : un badge carré « Apprends les bases » en haut à gauche de la carte Histoire, qui brille, tant que la première
+   manche de l'Histoire n'est pas gagnée. */
+(function v190() {
+  const SG = { on: false, g: null, n0: 0, n: 0, ok: [false, false, false], ghost: null, last: -9, end: 0, goldT: 0, lives: 0, toastT: 0 };
+  const COIN = '<svg width="20" height="20" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#a0761f" d="M3 1h6v1h1v1h1v6h-1v1H9v1H3v-1H2V9H1V3h1V2h1z"/><path fill="#e9c35a" d="M3 2h6v1h1v6H9v1H3V9H2V3h1z"/><path fill="#fff3c4" d="M4 3h2v1H5v2H4z"/></svg>';
+  const CHK = '<svg width="10" height="8" viewBox="0 0 8 6" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M7 0h1v2H7zM6 1h1v2H6zM5 2h1v2H5zM4 3h1v2H4zM3 4h1v2H3zM2 3h1v3H2zM1 2h1v3H1zM0 2h1v2H0z"/></svg>';
+  const L = ['Pose une tour sur le chemin', 'Allonge-le avec des murs', 'Améliore une tour'];
+  const st = document.createElement('style');
+  st.textContent = `
+#sg190,#sg190t,#sg190g,#sg190p,#sg190s{position:fixed;z-index:6;pointer-events:none}
+#sg190{z-index:8!important;left:10px;padding:10px 14px 10px 10px;background:rgba(11,19,23,.82);display:flex;flex-direction:column;font-family:var(--f)}
+#sg190 .l{position:relative;display:flex;align-items:center;gap:10px;height:30px;font:600 13px/1 var(--f);color:#8ea2a7}
+#sg190 .l .d{position:relative;z-index:1;flex:none;width:20px;height:20px;display:grid;place-items:center;background:#16232a;box-shadow:inset 0 0 0 2px #3a4e56;color:#5f747a;font:400 15px/1 var(--fb)}
+#sg190 .l:not(:last-child)::after{content:"";position:absolute;left:9px;top:25px;width:2px;height:10px;background:#3a4e56}
+#sg190 .l.ok .d{background:#5fb7a6;box-shadow:none;color:#0f1a1f}
+#sg190 .l.ok:not(:last-child)::after{background:#5fb7a6}
+#sg190 .l.now .d{background:#f4d97f;box-shadow:0 0 0 3px rgba(244,217,127,.3);color:#1b2b34}
+#sg190 .l.now{color:#fff;font-weight:700;font-size:14px}
+#sg190 .bv{display:flex;flex-direction:column;gap:5px;padding:2px 2px 2px 4px}
+#sg190 .bv b{font:700 11px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:#5fb7a6}
+#sg190 .bv span{font:600 13.5px/1.25 var(--f);color:#fff}
+#sg190t{z-index:8!important;left:10px;right:10px;display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(11,19,23,.9);box-shadow:inset 0 -2px 0 var(--c,#f4d97f);font:600 13.5px/1.25 var(--f);color:#e0e5e6;transition:opacity .25s}
+#sg190t b{color:var(--c,#f4d97f);font-weight:700}
+#sg190t .n{flex:none;font:400 24px/.9 var(--fb);color:var(--c,#f4d97f)}
+#sg190g{box-shadow:inset 0 0 0 2px #f4d97f,0 0 0 4px rgba(244,217,127,.25);background:rgba(244,217,127,.2);display:grid;place-items:center;color:#f4d97f;font:400 22px/1 var(--fb);animation:sg190p 1s steps(2) infinite}
+@keyframes sg190p{50%{box-shadow:inset 0 0 0 2px #f4d97f,0 0 0 8px rgba(244,217,127,.12);background:rgba(244,217,127,.32)}}
+@media (prefers-reduced-motion:reduce){#sg190g{animation:none}}
+#sg190g i{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:5px 8px;background:rgba(11,19,23,.88);box-shadow:inset 0 0 0 1px rgba(213,191,123,.5);font:700 12px/1 var(--f);font-style:normal;color:#f4d97f;white-space:nowrap}
+#sg190g i b{color:#fff}
+#sg190p{padding:5px 8px;background:rgba(11,19,23,.88);box-shadow:inset 0 0 0 1px rgba(213,191,123,.5);font:700 12px/1 var(--f);color:#f4d97f;white-space:nowrap}
+#sg190p b{font:400 17px/1 var(--fb);color:#fff;margin:0 2px}
+#sg190s{left:0;top:0;width:100vw;height:100vh;overflow:visible}
+#dock [data-mode="send"].sg190hl{box-shadow:0 0 0 2px #f4d97f,0 0 14px 4px rgba(244,217,127,.55)!important}
+/* the home: « Apprends les bases » on the Histoire card */
+#histBtn .sg190b{position:absolute;left:10px;top:10px;z-index:3;padding:5px 8px;background:#f4d97f;color:#1b2b34;font:700 11px/1 var(--f);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+#histBtn.sg190on{box-shadow:inset 0 0 0 2px #f4d97f,0 0 0 1px #0b1216,0 0 16px rgba(244,217,127,.45)!important}
+`;
+  document.head.appendChild(st);
+  const mk = (id, tag) => { let e = $(id); if (!e) { e = document.createElement(tag || 'div'); e.id = id; e.hidden = true; document.body.appendChild(e); } return e; };
+  const P = mk('sg190'), T = mk('sg190t'), Gh = mk('sg190g'), Pl = mk('sg190p');
+  const S = (() => { let e = $('sg190s'); if (!e) { e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.id = 'sg190s'; e.setAttribute('aria-hidden', 'true'); e.style.display = 'none'; document.body.appendChild(e); } return e; })();
+  const once = k => { try { if (localStorage.getItem('sg190-' + k)) return false; localStorage.setItem('sg190-' + k, '1'); } catch (e) {} return true; };
+  const me = () => G && G.b && G.b[G.me];
+  const pathLen = b => { try { return pathCells(b, SPAWN).length; } catch (e) { return 0; } };
+  const live = () => SG.on && G && G === SG.g && G.running && !G.ended && !G.paused;
+
+  /* ---------------------------------------------------------------- the game: Line Towers against an easy bot, no bubbles */
+  startGuide = function () {
+    audioInit(); leaveRoom();
+    const keep = soloSeat; soloSeat = 0; const seats = botSeats(2); soloSeat = keep;
+    newGame(seats, 0, 'easy', { gates: 1 });
+    G.guided = true;
+    G.running = true; G.userCam = false; setDock(); layout(); Object.assign(cam, homeCam()); cam.goal = null;
+    setMode('build'); showOv('startOv', false);
+    try { localStorage.setItem('ddl-tuto', '1'); } catch (e) {}
+    try { $('tutoBtn').classList.remove('fresh'); } catch (e) {}
+    G.tool = 'arrow'; try { renderItems(); } catch (e) {}
+    G.nextWave = Math.max(G.nextWave || 0, 20);
+    const b = me();
+    SG.on = true; SG.g = G; SG.sig = ''; SG.ok = [false, false, false]; SG.end = 0; SG.goldT = 0; SG.last = -9; SG.toastT = 0;
+    SG.n0 = SG.n = pathLen(b); SG.lives = b.lives;
+    // the cell on the path, in the upper half, where the first tower goes
+    SG.ghost = null;
+    try {
+      const cells = pathCells(b, SPAWN).map(i => [i % COLS, (i / COLS) | 0]);
+      const pick = cells.find(([c, r]) => r === 4 && !buildReason(b, c, r)) || cells.find(([c, r]) => r >= 3 && r <= 6 && !buildReason(b, c, r));
+      if (pick) SG.ghost = pick;
+    } catch (e) {}
+    render();
+  };
+  { const base = build; build = function (k, type, c, r) {
+      let onPath = false, n = 0;
+      if (SG.on && G === SG.g && k === G.me && type && type !== 'wall') { try { onPath = pathCells(G.b[k], SPAWN).includes(idx(c, r)); } catch (e) {} }
+      const res = base.apply(this, arguments);
+      if (SG.on && G === SG.g && k === G.me) {
+        try { n = pathLen(G.b[k]); } catch (e) {}
+        if (n !== SG.n) { SG.n = n; SG.last = G.t; }
+        if (onPath && !SG.ok[0]) { SG.ok[0] = true; SG.last = G.t; SG.n1 = n; }
+      }
+      return res;
+  }; }
+
+  /* ---------------------------------------------------------------- what is shown */
+  function render() {
+    if (!SG.on) return;
+    if (SG.end) { P.innerHTML = '<div class="bv"><b>Bien joué</b><span>Tu connais les bases.<br>Fais tomber son blason !</span></div>'; return; }
+    const cur = SG.ok.indexOf(false);
+    P.innerHTML = L.map((t, i) => `<span class="l ${SG.ok[i] ? 'ok' : i === cur ? 'now' : ''}"><span class="d">${SG.ok[i] ? CHK : i + 1}</span>${t}</span>`).join('');
+  }
+  function toast(html, c, n) {
+    T.style.setProperty('--c', c || '#f4d97f');
+    T.innerHTML = (n != null ? `<span class="n">${n}</span>` : COIN) + `<span>${html}</span>`;
+    T.hidden = false; T.style.opacity = '1'; SG.toastT = performance.now();
+  }
+  function hideAll() { P.hidden = T.hidden = Gh.hidden = Pl.hidden = true; S.style.display = 'none'; const s = document.querySelector('#dock [data-mode="send"]'); if (s) s.classList.remove('sg190hl'); }
+  function finish() { SG.on = false; hideAll(); try { localStorage.setItem('ddl-guide', 'done'); } catch (e) {} }
+
+  function tick() {
+    try {
+      if (!SG.on) return;
+      if (!G || G !== SG.g || G.ended) { finish(); return; }
+      if (!live()) { hideAll(); return; }
+      const b = me(); if (!b) return;
+      // the objectives
+      const was = SG.ok.join();
+      if (SG.ok[0] && !SG.ok[1] && b.grid.filter(t => t && t.type === 'wall').length >= 2 && SG.n > (SG.n1 || SG.n0)) { SG.ok[1] = true; SG.last = G.t; }
+      if (SG.ok[0] && SG.ok[1] && !SG.ok[2] && b.grid.some(t => t && t.type !== 'wall' && t.lvl >= 2)) SG.ok[2] = true;
+      if (!SG.ok[0] && b.grid.some(t => t && t.type !== 'wall') && SG.n > SG.n0) { SG.ok[0] = true; SG.n1 = SG.n; }
+      if (SG.ok.every(Boolean) && !SG.end) { SG.end = G.t; try { localStorage.setItem('ddl-guide', 'done'); } catch (e) {} try { sfx('fanfare'); } catch (e) {} }
+      const sig = SG.ok.join() + (SG.end ? 'e' : ''); if (sig !== SG.sig) { SG.sig = sig; render(); }
+      if (SG.end && G.t - SG.end > 5) { P.hidden = true; }
+      // the panel under the score
+      const hud = $('hud'), top = hud ? hud.getBoundingClientRect().bottom + 8 : 90;
+      P.style.top = top + 'px';
+      if (!(SG.end && G.t - SG.end > 5)) P.hidden = false;
+      // the cell to build on, the path, the count
+      const looking = true;
+      if (!SG.ok[0] && SG.ghost && looking) {
+        const [c, r] = SG.ghost, a = w2s(b.ox + c, b.oy + r), z = w2s(b.ox + c + 1, b.oy + r + 1);
+        if (buildReason(b, c, r)) { SG.ghost = null; Gh.hidden = true; }
+        else { Gh.style.left = a[0] + 'px'; Gh.style.top = a[1] + 'px'; Gh.style.width = Gh.style.height = (z[0] - a[0]) + 'px'; Gh.innerHTML = '+<i>Pose ton Archer <b>sur</b> le chemin</i>'; Gh.hidden = false; }
+      } else Gh.hidden = true;
+      const showPath = looking && G.mode === 'build' && (!SG.ok[1] || G.t - SG.last < 4);
+      if (showPath) {
+        const pts = pathCells(b, SPAWN).map(i => w2s(b.ox + (i % COLS) + .5, b.oy + ((i / COLS) | 0) + .5));
+        if (pts.length > 1) {
+          const g0 = w2s(b.ox + (SPAWN % COLS) + .5, b.oy - .4), g1 = w2s(b.ox + (EXIT % COLS) + .5, b.oy + ROWS + .4);
+          const all = [g0, ...pts, g1].map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+          S.innerHTML = `<polyline points="${all}" fill="none" stroke="#f4d97f" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="square"/>`;
+          S.style.display = '';
+        }
+      } else S.style.display = 'none';
+      if (looking && SG.ok[0] && (G.t - SG.last < 4 || !SG.ok[1]) && SG.n !== SG.n0) {
+        const mid = pathCells(b, SPAWN), i = mid[Math.floor(mid.length * .6)];
+        if (i != null) {
+          const p = w2s(b.ox + (i % COLS) + 1.2, b.oy + ((i / COLS) | 0) + .2);
+          Pl.innerHTML = `Chemin <b>${SG.n0} → ${SG.n}</b> cases`;
+          Pl.style.left = Math.min(innerWidth - 150, Math.max(8, p[0])) + 'px'; Pl.style.top = p[1] + 'px'; Pl.hidden = false;
+        }
+      } else Pl.hidden = true;
+      // the two lines, once in a lifetime
+      const tt = performance.now() - SG.toastT;
+      if (!T.hidden && tt > 4200) { T.style.opacity = '0'; if (tt > 4500) { T.hidden = true; const s = document.querySelector('#dock [data-mode="send"]'); if (s) s.classList.remove('sg190hl'); } }
+      T.style.top = (P.hidden ? top : P.getBoundingClientRect().bottom + 8) + 'px';
+      if (b.lives < SG.lives) { if (T.hidden && once('leak')) toast('Une créature est passée. <b>Allonge le chemin</b> avec des murs.', '#c46d5c', '−' + (SG.lives - b.lives)); SG.lives = b.lives; }
+      if (b.gold > 120) { if (!SG.goldT) SG.goldT = G.t; if (G.t - SG.goldT >= 20 && T.hidden && once('gold')) { toast(`Ton or dort : <b>améliore une tour</b> ou <b>envoie des créatures</b> chez ton rival.`); const s = document.querySelector('#dock [data-mode="send"]'); if (s) s.classList.add('sg190hl'); } }
+      else SG.goldT = 0;
+    } catch (e) { console.warn('v190:', e); }
+  }
+  setInterval(tick, 250);
+  (function raf() { try { if (SG.on && live()) tickPos(); } catch (e) {} requestAnimationFrame(raf); })();
+  // between the quarter-seconds, keep the cell and the path glued to the board when the camera moves
+  let lastPos = 0;
+  function tickPos() { const n = performance.now(); if (n - lastPos > 60) { lastPos = n; tick(); } }
+
+  /* ---------------------------------------------------------------- the home: « Apprends les bases » on the Histoire card */
+  function badge() {
+    const h = $('histBtn'); if (!h) return;
+    let won = false; try { won = !!(HS && HS.stars && HS.stages && HS.stars(HS.stages[0].id) >= 1); } catch (e) {}
+    let bd = h.querySelector('.sg190b');
+    if (!won) { if (!bd) { bd = document.createElement('span'); bd.className = 'sg190b'; bd.textContent = 'Apprends les bases'; h.appendChild(bd); } h.classList.add('sg190on'); }
+    else { if (bd) bd.remove(); h.classList.remove('sg190on'); }
+  }
+  setInterval(badge, 1000); try { badge(); } catch (e) {}
+})();
+/* ================================================================ /version 190 */
+
 useTerrain(TERKEY);
 demo();
 layout(); Object.assign(cam, allCam());
