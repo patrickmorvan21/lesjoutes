@@ -31717,7 +31717,7 @@ body.pb-open #dock{visibility:hidden}
       const main = cards.length ? cards.join('') : up ? up.outerHTML : `<div class="pb-max">${esc(role || 'Niveau maximum')}</div>`;
       const keep = p.querySelector('.cs-pop');
       p.innerHTML = `<div class="pb-hd">${pic ? pic.outerHTML : ''}<div class="pb-nm"><b>${esc(name)}</b>${pips ? pips.outerHTML : ''}</div>` +
-        `<div class="pb-st"><small>Dégâts</small>${Math.round(st.dmg)}</div><div class="pb-st"><small>Portée</small>${st.range.toFixed(1).replace('.', ',')} c.</div>` +
+        `<div class="pb-st"><small>Dégâts</small>${Math.round(st.dmg)}</div><div class="pb-st"><small>Cadence</small>${st.rate > 0 && isFinite(st.rate) ? (1 / st.rate).toFixed(1).replace('.', ',') + ' /s' : '—'}</div>` +
         `<button class="pa-x pb-x" type="button" aria-label="Fermer"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 3 L17 17 M17 3 L3 17" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg></button></div><div class="pb-row">${main}${others}${sellB}</div>`;
       if (keep) p.querySelector('.pb-hd').after(keep);
       p.classList.add('pb');
