@@ -10091,7 +10091,7 @@ function endButtons(won) {
   const re = $('endRe'), main = $('endMain');
   re.hidden = NET.mode !== 'host';
   main.className = NET.mode === 'host' ? 'sec' : 'go';
-  if (NET.mode === 'solo') main.textContent = won ? 'Rejouer' : 'Revanche';
+  if (NET.mode === 'solo') main.textContent = 'Revanche';   // version 193: always the rematch, « Retour à la table » to change House or terrain
   if (NET.mode === 'client') main.textContent = 'L’hôte peut lancer la revanche';
   if (G.timeUp) {
     const w = G.winner >= 0 && G.b[G.winner] ? G.b[G.winner].name : '';
@@ -10841,7 +10841,7 @@ function podDraw() {
   const h1 = Math.max(34, Math.min(70, avail * 0.18)), hs = { 1: h1, 2: Math.max(28, h1 * (n === 3 ? 0.69 : 0.63)), 3: Math.max(24, h1 * 0.46) };
   const xs = n === 3 ? { 2: cx - sw * 1.5 - gap, 1: cx - sw / 2, 3: cx + sw / 2 + gap } : { 1: cx - sw / 2, 2: cx - sw / 2 - gap - sw * 0.9 };
   const wOf = r => (n === 2 && r === 2 ? sw * 0.9 : sw);
-  const kk = Math.max(0.22, Math.min(1.25, avail * 0.5 / 267   /* version 186: a little smaller */));   // version 114: a little larger
+  const kk = Math.max(0.22, Math.min(1.5, avail * 0.6 / 267   /* version 193: larger again, the winner is the whole scene */));   // version 114: a little larger
   // the banner first (behind the winner), hung from under the title
   const win = rows[0], bc = podBanner(win.b), bf = podSnap(Math.max(1.5, avail * 0.0135));
   x.drawImage(bc, D(Math.max(10, W / 2 - colW / 2 + 16)), D(top), D((bc._lw || bc.width) * bf), D((bc._lh || bc.height) * bf));   // version 114: on the side
@@ -10858,7 +10858,7 @@ function podDraw() {
   for (const r of [3, 2, 1]) {
     if (!geo[r]) continue;
     const gen = podGeneral(rows[r - 1].b); if (!gen) { ready = false; continue; }
-    const S = podSnap((DOOR[gen.m] ? DOOR[gen.m].t : 2.5) * kk), ink = podInk(gen.cv), feet = geo[r].y - 3;
+    const S = podSnap((DOOR[gen.m] ? DOOR[gen.m].t : 2.5) * kk * ({ cerf: 1, griffon: 1.06, renard: 1.25, ours: 1 }[gen.m] || 1)), ink = podInk(gen.cv), feet = geo[r].y - 3;
     const gw = (ink.x1 - ink.x0 + 1) * S, gh = (ink.y1 - ink.y0 + 1) * S, gx = geo[r].cx - gw / 2, gy = feet - gh;
     x.fillStyle = 'rgba(28,24,22,.28)'; x.beginPath(); x.ellipse(D(geo[r].cx), D(feet - 1), D(gw * 0.3), D(2.5), 0, 0, Math.PI * 2); x.fill();
     x.drawImage(gen.cv, ink.x0, ink.y0, ink.x1 - ink.x0 + 1, ink.y1 - ink.y0 + 1, D(gx), D(gy), D(gw), D(gh));
@@ -36633,7 +36633,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
         `<button type="button" class="hp" data-rg188="farm">${pen('farm')}Fusion TD</button>` +
       `</div></div>` +
       `<p class="foot lk"><a href="/assistance/" target="_blank" rel="noopener">Assistance</a> · <a href="/confidentialite/" target="_blank" rel="noopener">Confidentialité</a></p>` +
-      `<p class="foot">Les Joutes · version 192 · lesjoutes.fr</p>`;
+      `<p class="foot">Les Joutes · version 193 · lesjoutes.fr</p>`;
     set.insertBefore(el, set.firstChild);
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
