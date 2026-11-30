@@ -36631,7 +36631,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
         `<button type="button" class="hp" data-rg188="gem">${pen('gem')}Gem TD</button>` +
         `<button type="button" class="hp" data-rg188="farm">${pen('farm')}Fusion TD</button>` +
       `</div></div>` +
-      `<p class="foot">Les Joutes · version 188 · lesjoutes.fr</p>`;
+      `<p class="foot">Les Joutes · version 191 · lesjoutes.fr</p>`;
     set.insertBefore(el, set.firstChild);
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
@@ -37069,6 +37069,36 @@ html body #defiBtn.rb189:focus-visible{outline:2px solid #e0e5e6;outline-offset:
   setInterval(badge, 1000); try { badge(); } catch (e) {}
 })();
 /* ================================================================ /version 190 */
+
+/* ================================================================ version 191 · Records : les généraux sans cadre, la lumière du joueur */
+(() => {
+  const st = document.createElement('style'); st.textContent = `
+.rk-r{grid-template-columns:26px 104px minmax(0,1fr) auto;height:60px;column-gap:8px;padding-left:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 38%,#1a272d) 0,#1a272d 46%)}
+.rk-r.me{background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 38%,#22343c) 0,#22343c 46%)}
+.rk-r .av{position:relative;width:104px;height:60px;background:none!important;box-shadow:none!important;display:block;clip-path:inset(-24px 0 0 0)}
+.rk-r .av canvas{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
+.rk-top{position:relative;overflow:hidden;padding:0 16px 0 0;align-items:stretch;height:178px;grid-template-columns:196px minmax(0,1fr);background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 42%,#22343c) 0,#22343c 60%)}
+.rk-top .hav{position:relative;width:196px;height:178px;background:none!important;box-shadow:none!important;display:block}
+.rk-top .hav canvas{position:absolute;left:-2px;bottom:0;transform:none}
+.rk-top .sc{grid-column:2;grid-row:1;align-self:end;margin-bottom:22px}
+.rk-top .nm{grid-column:2;grid-row:1;align-self:start;margin-top:26px}
+`; document.head.appendChild(st);
+  const CROP = { griffon: [64, 1.4, 32], cerf: [61, 1.4, 32], renard: [84, 1.08, 38], ours: [98, 1.08, 44] };
+  rkFace = function (cv) {
+    if (!cv.isConnected) return;
+    const h = EMB[cv.dataset.h] ? cv.dataset.h : 'cerf', c = +cv.dataset.c || 0, u = cv.dataset.u || 'bois', big = cv.dataset.k === 'b';
+    const src = profStill(h, c, u); if (!src) { profWhen(h, () => rkFace(cv)); return; }
+    let x0 = 0, w = src.width, hh = src.height, sc;
+    if (big) { sc = 1.62; hh = Math.round(src.height * 0.82); }
+    else { const [cw, s, add] = CROP[h], sy = PROF_BUST[h][1], sx = PROF_BUST[h][0], W = Math.min(w, cw); sc = s; hh = sy + add; x0 = Math.max(0, Math.min(w - W, sx + 14 - W / 2)); w = W; }
+    cv.width = w; cv.height = hh; cv.style.width = (w * sc) + 'px'; cv.style.height = (hh * sc) + 'px';
+    const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, w, hh); x.drawImage(src, x0, 0, w, hh, 0, 0, w, hh);
+  };
+  const light = () => document.querySelectorAll('#rkList .av, #rkList .hav').forEach(a => a.parentElement.style.setProperty('--rc', a.style.getPropertyValue('--pc')));
+  { const base = rkRender; rkRender = function () { const r = base.apply(this, arguments); light(); return r; }; }
+})();
+/* ================================================================ /version 191 */
+
 
 useTerrain(TERKEY);
 demo();
