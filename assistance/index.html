@@ -1,0 +1,66 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Assistance · Les Joutes</title><meta name="description" content="Aide et contact pour Les Joutes, le jeu de tower defense en pixel art."><meta name="theme-color" content="#1b2b34"><link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Jersey+10&display=swap"><style>
+:root{--bg:#1b2b34;--panel:#22343c;--line:#33474f;--ink:#e0e5e6;--muted:#8ea2a7;--gold:#d5bf7b;--gold2:#f3d36a}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Barlow Semi Condensed",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--gold2);text-underline-offset:3px}
+.wrap{max-width:680px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+header{display:flex;flex-direction:column;align-items:center;gap:6px;padding:calc(28px + env(safe-area-inset-top)) 0 8px;text-align:center}
+header .logo{display:block;width:240px;max-width:70%;height:auto;image-rendering:pixelated}
+header h1{margin:10px 0 0;font:400 44px/1 "Jersey 10",sans-serif;color:#fff;letter-spacing:.01em;text-shadow:0 3px 0 rgba(8,14,18,.55)}
+header p{margin:0;color:var(--muted);font-weight:600}
+nav.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;margin:22px 0 6px;box-shadow:inset 0 -1px 0 rgba(142,162,167,.25)}
+nav.tabs a{display:flex;align-items:center;justify-content:center;height:44px;color:var(--muted);text-decoration:none;font:700 12.5px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+nav.tabs a[aria-current]{color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
+h2{margin:34px 0 10px;font:400 30px/1 "Jersey 10",sans-serif;color:var(--gold2);letter-spacing:.01em}
+h3{margin:0;font:700 17px/1.25 "Barlow Semi Condensed",sans-serif;color:#fff}
+p{margin:0 0 12px}
+.lead{font-size:17px}
+.card{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);padding:16px 18px;margin:0 0 8px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.mail{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--gold);padding:16px 18px}
+.mail b{display:block;font:400 28px/1 "Jersey 10",sans-serif;color:#fff;letter-spacing:.02em;word-break:break-all}
+.mail small{display:block;margin-top:6px;color:var(--muted);font-weight:600;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 18px;background:var(--gold);color:#1b2b34;text-decoration:none;font:700 15px/1 "Barlow Semi Condensed",sans-serif;box-shadow:inset 0 -3px 0 #a8955a;border:0;cursor:pointer}
+.btn.ghost{background:#26363e;color:var(--ink);box-shadow:inset 0 -3px 0 #16222a}
+details{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin:0 0 6px}
+details[open]{box-shadow:inset 0 0 0 1px rgba(213,191,123,.55)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;font:700 17px/1.25 "Barlow Semi Condensed",sans-serif;color:#fff}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:10px;height:10px;background:var(--gold);clip-path:polygon(0 30%,50% 80%,100% 30%,100% 50%,50% 100%,0 50%)}
+details[open] summary::after{transform:rotate(180deg)}
+details .in{padding:0 18px 16px;color:#cfd8da}
+details .in p:last-child,details .in ul:last-child{margin-bottom:0}
+ul{margin:0 0 12px;padding-left:20px}li{margin:0 0 6px}
+li::marker{color:var(--gold)}
+.short{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.short div{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.short b{font:400 22px/1 "Jersey 10",sans-serif;color:var(--gold2)}
+.short span{color:#cfd8da;font-size:14.5px;line-height:1.35}
+table{width:100%;border-collapse:collapse;margin:0 0 8px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;box-shadow:inset 0 -1px 0 var(--line)}
+th{font:700 11.5px/1.2 "Barlow Semi Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+td:first-child{color:#fff;font-weight:700}
+.tbl{overflow-x:auto;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin:0 0 8px}
+.k{font:400 19px/1 "Jersey 10",sans-serif;color:var(--gold2)}
+footer{margin-top:40px;padding-top:18px;box-shadow:inset 0 1px 0 var(--line);display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;color:var(--muted);font-weight:600;font-size:14px}
+footer a{color:var(--muted)}
+@media (max-width:440px){header h1{font-size:38px}h2{font-size:27px}.short{grid-template-columns:1fr}}
+</style></head><body><div class="wrap"><header><a href="/" aria-label="Les Joutes, jouer"><img class="logo" src="/logo.png" alt="Les Joutes" width="560" height="228"></a><h1>Assistance</h1><p>Une question, un souci ? On est là.</p></header><nav class="tabs" aria-label="Pages"><a href="/">Jouer</a><a href="/assistance/" aria-current=page>Assistance</a><a href="/confidentialite/">Confidentialité</a></nav>
+<h2>Nous écrire</h2>
+<div class="mail"><div><b>contact@lesjoutes.fr</b><small>Une vraie personne te répond, en général sous 48 heures.</small></div><a class="btn" href="mailto:contact@lesjoutes.fr?subject=Les%20Joutes%20%C2%B7%20Assistance">Écrire</a></div>
+<p style="margin-top:12px;color:var(--muted)">Pour qu’on t’aide plus vite, indique ton pseudo, ton appareil (iPhone, Android, ordinateur) et ce qui s’est passé. Une capture d’écran aide beaucoup.</p>
+
+<h2>Questions fréquentes</h2>
+<details><summary>Comment on joue à Line Towers ?</summary><div class="in"><p>Chaque joueur défend son propre terrain. Pose des tours pour arrêter les créatures qui traversent ton terrain, et des murs pour allonger leur chemin : plus il est long, plus tes tours ont le temps de tirer.</p><p>Avec ton or, améliore tes tours ou envoie des créatures chez les autres joueurs. Chaque créature qui passe te coûte une vie. Le dernier à garder des vies gagne.</p><p>Pour apprendre pas à pas, joue le chapitre 1 du mode Histoire.</p></div></details>
+<details><summary>J’ai changé de téléphone : comment retrouver ma progression ?</summary><div class="in"><p>Le jeu ne demande ni e-mail ni mot de passe. Ton profil est lié à une <b>clé de récupération</b> de 32 lettres et chiffres.</p><ul><li>Sur l’ancien appareil : <b>Profil › Mon compte</b>, copie ta clé ou utilise « Lier un appareil ».</li><li>Sur le nouvel appareil : <b>Profil › Mon compte</b>, colle la clé ou saisis le code de liaison.</li></ul><p>Garde ta clé dans un endroit sûr : sans elle, nous ne pouvons pas retrouver ton profil.</p></div></details>
+<details><summary>Comment jouer avec mes amis ?</summary><div class="in"><p>Dans <b>Tes amis</b> (en haut de l’accueil), envoie ton code ami ou ajoute celui d’un ami. Ensuite, crée une table et partage son code pour qu’ils te rejoignent.</p></div></details>
+<details><summary>Mon record n’apparaît pas dans le classement</summary><div class="in"><p>Les records partent sur notre serveur à la fin de la partie, quand tu es connecté à Internet. Hors ligne, tu ne vois que tes propres records ; ils seront envoyés à la prochaine partie en ligne.</p><p>Les parties du guide de la première partie ne comptent pas pour les records.</p></div></details>
+<details><summary>Je n’ai pas de son</summary><div class="in"><p>Vérifie <b>Réglages › Sons du jeu</b> et <b>Musique</b>. Sur iPhone, le bouton silencieux sur le côté coupe aussi le son du jeu. Touche l’écran une fois : les navigateurs attendent un premier geste avant de jouer un son.</p></div></details>
+<details><summary>Le jeu est-il gratuit ?</summary><div class="in"><p>Oui, pour le moment tout est gratuit. Il n’y a pas de publicité.</p></div></details>
+<details><summary>Comment supprimer mon profil et mes données ?</summary><div class="in"><p>Écris-nous à <a href="mailto:contact@lesjoutes.fr">contact@lesjoutes.fr</a> depuis l’adresse de ton choix, avec ta <b>clé de récupération</b> (Profil › Mon compte) : c’est elle qui nous permet de retrouver ton profil. Nous supprimons ton profil, tes records et ta liste d’amis de notre serveur sous 30 jours.</p><p>Pour effacer ce qui est enregistré sur ton appareil, supprime l’app, ou efface les données du site lesjoutes.fr dans ton navigateur.</p></div></details>
+<details><summary>Signaler un pseudo ou un comportement</summary><div class="in"><p>Un pseudo choquant dans les classements ou une table ? Écris-nous à <a href="mailto:contact@lesjoutes.fr">contact@lesjoutes.fr</a> avec le pseudo, le mode de jeu et le jour. Nous retirons les pseudos inappropriés.</p></div></details>
+
+<h2>Bon à savoir</h2>
+<div class="card"><p>Les Joutes est développé par une seule personne, Patrick Morvan, depuis la Bretagne. Les idées et les retours sont les bienvenus à la même adresse.</p><p>La façon dont le jeu utilise tes données est expliquée dans la <a href="/confidentialite/">politique de confidentialité</a>.</p></div>
+<footer><span>Les Joutes · Patrick Morvan</span><a href="mailto:contact@lesjoutes.fr">contact@lesjoutes.fr</a><a href="/assistance/">Assistance</a><a href="/confidentialite/">Confidentialité</a></footer></div></body></html>

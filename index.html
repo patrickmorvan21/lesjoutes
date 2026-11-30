@@ -36576,6 +36576,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
 #rg188 .hp img{width:28px;height:auto;image-rendering:pixelated}
 #rg188 .hp.fresh::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--gold)}
 #rg188 .foot{margin:2px 0 0;text-align:center;font:500 12px/1 var(--f);color:#5f747a}
+#rg188 .foot.lk{margin-top:10px}#rg188 .foot.lk a{color:#8fb0b8;text-decoration:underline;text-underline-offset:3px;padding:6px 4px}
 #rg188 .row:focus-visible,#rg188 .acc:focus-visible,#rg188 .hp:focus-visible,#rg188 .ico:focus-visible{outline:2px solid #e0e5e6;outline-offset:-3px}
 /* « Mon compte » */
 .ami-sh.ac188{gap:12px}
@@ -36631,7 +36632,8 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
         `<button type="button" class="hp" data-rg188="gem">${pen('gem')}Gem TD</button>` +
         `<button type="button" class="hp" data-rg188="farm">${pen('farm')}Fusion TD</button>` +
       `</div></div>` +
-      `<p class="foot">Les Joutes · version 191 · lesjoutes.fr</p>`;
+      `<p class="foot lk"><a href="/assistance/" target="_blank" rel="noopener">Assistance</a> · <a href="/confidentialite/" target="_blank" rel="noopener">Confidentialité</a></p>` +
+      `<p class="foot">Les Joutes · version 192 · lesjoutes.fr</p>`;
     set.insertBefore(el, set.firstChild);
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
