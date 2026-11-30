@@ -31678,7 +31678,9 @@ body.pb-open #dock{visibility:hidden}
 .pb-st{font:400 17px/1 var(--fb);color:#c4cfd1;text-align:right;white-space:nowrap}
 .pb-st small{display:block;font:700 9.5px/1 var(--f);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
 .pb-st + .pb-st{margin-left:10px}
-.pb-x{border:0;background:none;color:var(--muted);font:400 26px/1 var(--ft);padding:0 0 0 8px;cursor:pointer}
+.pb .pb-x{flex:none;align-self:center;width:44px;height:44px;margin:-4px -6px -4px 4px;display:grid;place-items:center;border:0;border-radius:0;background:#26363e;box-shadow:inset 0 0 0 1px #3a4e56;color:#e0e5e6;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pb .pb-x svg{width:18px;height:18px;display:block}
+.pb .pb-x:active{background:#33474f}
 .pb-row{display:flex;gap:8px;margin-top:10px;align-items:stretch}
 .pb-row .pa-up{flex:1;margin:0;height:50px;padding:0 14px}
 .pb-sell{flex:none;width:86px;border:0;background:#27373e;color:var(--muted);font:600 13px/1.1 var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:inset 0 0 0 2px #33474f;cursor:pointer}
@@ -31716,7 +31718,7 @@ body.pb-open #dock{visibility:hidden}
       const keep = p.querySelector('.cs-pop');
       p.innerHTML = `<div class="pb-hd">${pic ? pic.outerHTML : ''}<div class="pb-nm"><b>${esc(name)}</b>${pips ? pips.outerHTML : ''}</div>` +
         `<div class="pb-st"><small>Dégâts</small>${Math.round(st.dmg)}</div><div class="pb-st"><small>Portée</small>${st.range.toFixed(1).replace('.', ',')} c.</div>` +
-        `<button class="pa-x pb-x" type="button" aria-label="Fermer">×</button></div><div class="pb-row">${main}${others}${sellB}</div>`;
+        `<button class="pa-x pb-x" type="button" aria-label="Fermer"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 3 L17 17 M17 3 L3 17" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg></button></div><div class="pb-row">${main}${others}${sellB}</div>`;
       if (keep) p.querySelector('.pb-hd').after(keep);
       p.classList.add('pb');
       return r;
