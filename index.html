@@ -36568,6 +36568,21 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
   function iconApply() {
     const I = ICON_OF[iconKey()] || ICON_OF[IC_DEF], def = I.k === IC_DEF;
     document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(l => { if (!l.dataset.h0) l.dataset.h0 = l.getAttribute('href'); l.href = def ? l.dataset.h0 : I.src; });
+    icNativeSync();
+  }
+  /* version 197 · in the iPhone app, the home-screen icon follows the choice (the app's module AppIcon, AppIconPlugin.swift: the icons of
+     the asset catalog bear the same names as here; null = the app's own icon, le Renard orange). iOS shows its own message on each change. */
+  let IC_NAT;
+  function icNative() {
+    if (IC_NAT !== undefined) return IC_NAT;
+    IC_NAT = null;
+    try { const C = window.Capacitor; if (C && C.isNativePlatform && C.isNativePlatform()) IC_NAT = (C.Plugins && C.Plugins.AppIcon) || (C.registerPlugin ? C.registerPlugin('AppIcon') : null); } catch (e) {}
+    return IC_NAT;
+  }
+  function icNativeSync() {
+    const P = icNative(); if (!P) return;
+    const k = iconKey(), want = k === IC_DEF ? '' : k;
+    try { P.getName().then(r => { if (((r && r.value) || '') !== want) return P.change({ name: want || null }); }).catch(() => {}); } catch (e) {}
   }
   try { iconApply(); } catch (e) {}
 
@@ -36729,7 +36744,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
         `<button type="button" class="hp" data-rg188="farm">${pen('farm')}Fusion TD</button>` +
       `</div></div>` +
       `<p class="foot lk"><a href="/assistance/" target="_blank" rel="noopener">Assistance</a> · <a href="/confidentialite/" target="_blank" rel="noopener">Confidentialité</a></p>` +
-      `<p class="foot">Les Joutes · version 196 · lesjoutes.fr</p>`;
+      `<p class="foot">Les Joutes · version 197 · lesjoutes.fr</p>`;
     set.insertBefore(el, set.firstChild);
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
@@ -36809,7 +36824,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
     v.innerHTML = `<div class="ami-sh ic196" role="dialog" aria-label="Icône du jeu"><div class="ami-h"><h2>Icône du jeu</h2><button type="button" class="ami-x" data-ic196="close" aria-label="Fermer">✕</button></div>` +
       `<div class="cur"><img alt="" src="${I.src}"><span class="t"><span class="cp cap">Ton icône</span><b>${esc(I.n)}</b><small>${I.leg ? 'Légendaire · ' + esc(I.g.n) : (cur === IC_DEF ? 'De base · celle du jeu' : 'De base')}</small></span></div>` +
       `<div class="ic196g"><button type="button" data-ic196="tab" data-t="base" aria-pressed="${ICS.tab === 'base'}">De base · 32 / 32</button><button type="button" data-ic196="tab" data-t="leg" aria-pressed="${ICS.tab === 'leg'}">Légendaires · ${legOwn} / 28${nw ? '<i class="nd"></i>' : ''}</button></div>` +
-      `<div class="secs">${body}</div><p class="ic196n">Sur iPhone, l’icône de l’écran d’accueil reste celle du jour où le jeu y a été ajouté.</p></div>${det}`;
+      `<div class="secs">${body}</div>${icNative() ? '' : '<p class="ic196n">Sur iPhone, l’icône de l’écran d’accueil reste celle du jour où le jeu y a été ajouté.</p>'}</div>${det}`;
     const sh = v.querySelector('.ic196'); if (sh) sh.scrollTop = sc;
     if (ICS.det) { const b = v.querySelector('.ic196d .ok'); if (b) b.focus({ preventScroll: true }); }
   }
