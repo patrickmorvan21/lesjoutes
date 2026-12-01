@@ -743,6 +743,8 @@ b,strong{font-weight:700}
 .wheel button{border:0;padding:calc(var(--u)*4) calc(var(--u)*6);background:var(--panel2);font-weight:700;cursor:pointer;white-space:nowrap}
 .taunt{position:fixed;z-index:6;border:0;padding:calc(var(--u)*4) calc(var(--u)*7);background:var(--pm);color:var(--panel);font-weight:700;cursor:pointer;animation:pick 1s steps(2) infinite}
 .bubble{position:fixed;z-index:5;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 calc(var(--u)*4);background:var(--ink);color:var(--panel);font-weight:700;white-space:nowrap;pointer-events:none;animation:bub 2.3s steps(8) forwards}
+.bubble.v195{width:auto!important;height:auto!important;gap:8px;padding:7px 12px 9px;background:#1e2529;color:#f1ede2;font:400 20px/1 "Jersey 10",var(--f);transform-origin:left center}
+.bubble.v195 b{font:700 13px/1 var(--f);letter-spacing:.03em}
 @keyframes bub{0%{opacity:0;transform:translateY(calc(var(--u)*2))}10%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
 /* end of game */
 .rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(var(--u)*3)}
@@ -4454,13 +4456,23 @@ function showTaunt() { return;
   clearTimeout(tauntT); tauntT = setTimeout(() => { t.hidden = true; }, 3000);
 }
 $('taunt').addEventListener('click', () => { act(['m', 0]); $('taunt').hidden = true; });
-function showBubble(k, i) { return;
-  const el = k === G.me ? $('meChip') : document.querySelector(`#rivals .who[data-k="${k}"]`);
-  if (!el || !EMOTES[i]) return;
+function showBubble(k, i) {   // version 195: the bubbles are back, under the top bar, with the player's name (opponents taunt you again)
+  if (!EMOTES[i] || !G.b[k]) return;
+  const vis = e => e && e.offsetParent && e.getBoundingClientRect().width > 0;
+  const riv = $('rivals'); let el = k === G.me ? $('meChip') : document.querySelector(`#rivals .who[data-k="${k}"]`);
+  if (!vis(el) && riv && k === nextAlive(G.me)) el = riv.querySelector('.v179tg');
+  if (!vis(el)) el = riv;
+  if (!vis(el)) return;
   const old = document.querySelector(`.bubble[data-k="${k}"]`); if (old) old.remove();
+  const n = document.querySelectorAll('.bubble').length;
   const r = el.getBoundingClientRect(), d = document.createElement('div');
-  d.className = 'bubble'; d.dataset.k = k; d.textContent = EMOTES[i]; d.style.boxShadow = `inset 0 calc(var(--u) * -2) 0 ${pc(k)}`;
-  d.style.left = r.left + 'px'; d.style.top = r.top + 'px'; d.style.width = Math.max(r.width, 70) + 'px'; d.style.height = r.height + 'px';
+  d.className = 'bubble v195'; d.dataset.k = k;
+  const nm = document.createElement('b'); nm.textContent = G.b[k].name; nm.style.color = pc(k);
+  const tx = document.createElement('span'); tx.textContent = EMOTES[i];
+  d.append(nm, tx); d.style.boxShadow = `inset 0 -3px 0 ${pc(k)}, 0 6px 14px rgba(0,0,0,.35)`;
+  const W = innerWidth, left = Math.min(Math.max(8, r.left + (el === riv ? 12 : 0)), W - 190);
+  d.style.left = left + 'px'; d.style.top = (r.bottom + 8 + n * 40) + 'px';
+  d.style.transform = `rotate(${[-3, 2.5, -2, 3][(k + i) % 4]}deg)`;
   $('bubbles').appendChild(d); setTimeout(() => d.remove(), 2400);
   sfx('pop');
 }
@@ -36638,7 +36650,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
         `<button type="button" class="hp" data-rg188="farm">${pen('farm')}Fusion TD</button>` +
       `</div></div>` +
       `<p class="foot lk"><a href="/assistance/" target="_blank" rel="noopener">Assistance</a> · <a href="/confidentialite/" target="_blank" rel="noopener">Confidentialité</a></p>` +
-      `<p class="foot">Les Joutes · version 194 · lesjoutes.fr</p>`;
+      `<p class="foot">Les Joutes · version 195 · lesjoutes.fr</p>`;
     set.insertBefore(el, set.firstChild);
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
