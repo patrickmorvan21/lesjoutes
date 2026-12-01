@@ -36625,6 +36625,39 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
 #rg188 .icrow>svg{flex:none;color:var(--gold)}
 #rg188 .icrow:focus-visible{outline:2px solid #e0e5e6;outline-offset:-3px}
 #ic196Ov{z-index:70}
+.ni198{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#e0e5e6;font-family:var(--f);padding:20px max(24px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
+.ni198[hidden]{display:none}
+.ni198 .bg{position:absolute;inset:0;background:rgba(8,13,17,.95)}
+.ni198 .glow{position:absolute;left:50%;top:38%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;background:radial-gradient(circle,rgba(244,217,127,.42),rgba(244,217,127,0) 65%);pointer-events:none}
+.ni198 .rays{position:absolute;left:50%;top:38%;width:820px;height:820px;margin:-410px 0 0 -410px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(232,198,106,.22) 0deg 7deg,rgba(232,198,106,0) 7deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 16%,transparent 60%);mask:radial-gradient(circle,#000 16%,transparent 60%);animation:rv84spin 48s linear infinite}
+.ni198 .sp{position:absolute;left:50%;top:38%;width:300px;height:300px;margin:-150px 0 0 -150px;pointer-events:none}
+.ni198 .sp i{position:absolute;width:5px;height:5px;background:#f4d97f;box-shadow:0 0 8px #f4d97f;opacity:0;animation:ni198tw 2.2s ease-in-out infinite;animation-delay:var(--d)}
+.ni198 .sp i:nth-child(1){left:6%;top:30%}.ni198 .sp i:nth-child(2){left:86%;top:18%}.ni198 .sp i:nth-child(3){left:92%;top:62%}.ni198 .sp i:nth-child(4){left:2%;top:72%}.ni198 .sp i:nth-child(5){left:30%;top:2%;width:3px;height:3px}.ni198 .sp i:nth-child(6){left:70%;top:92%;width:3px;height:3px}.ni198 .sp i:nth-child(7){left:98%;top:40%;width:3px;height:3px}.ni198 .sp i:nth-child(8){left:14%;top:94%;width:3px;height:3px}.ni198 .sp i:nth-child(9){left:58%;top:-4%;width:4px;height:4px}
+@keyframes ni198tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.ni198 .ic{position:relative;z-index:2;margin-top:-6vh;width:176px;height:176px}
+.ni198 .ic img{width:176px;height:176px;border-radius:40px;display:block;box-shadow:0 0 0 4px var(--gold),0 0 0 9px rgba(216,194,123,.25),0 24px 50px rgba(0,0,0,.6)}
+.ni198 .tag{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:2;padding:5px 12px;background:var(--gold);color:#16232a;font:700 12px/1 var(--f);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.ni198 .tx{position:relative;z-index:2;width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:26px;text-align:center}
+.ni198 .cp{font:700 12px/1 var(--f);letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.ni198 .nm{font:700 31px/1.05 var(--f);color:#fff;text-wrap:balance}
+.ni198 .ln{font:500 16px/1.35 var(--f);color:#c4cfd1}
+.ni198 .pr{width:100%;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;box-sizing:border-box;background:rgba(22,35,42,.85);box-shadow:inset 0 0 0 1px #2c3e45}
+.ni198 .pr .pl{flex:1;min-width:0;text-align:left;font:500 13px/1.2 var(--f);color:#8ea2a7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ni198 .pr em{font:700 14px/1 var(--f);font-style:normal;color:var(--gold)}
+.ni198 .pr .br{width:90px;height:5px;background:#0f1a21;display:block}
+.ni198 .pr .br i{display:block;height:100%;background:var(--gold)}
+.ni198 .bt{width:100%;display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.ni198 .go{height:52px;border:0;border-radius:0;background:var(--gold);color:#16232a;font:700 18px/1 var(--f);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);cursor:pointer}
+.ni198 .ltr{height:44px;border:0;border-radius:0;background:none;color:#8ea2a7;font:600 16px/1 var(--f);cursor:pointer}
+.ni198 .go:focus-visible,.ni198 .ltr:focus-visible{outline:2px solid #e0e5e6;outline-offset:2px}
+.ni198.in .bg{animation:ni198f .3s ease-out both}
+.ni198.in .ic{animation:ni198pop .55s cubic-bezier(.2,1.4,.4,1) .1s both}
+.ni198.in .tx{animation:ni198up .4s ease-out .35s both}
+@keyframes ni198f{from{opacity:0}}
+@keyframes ni198pop{from{opacity:0;transform:scale(.4) rotate(-8deg)}}
+@keyframes ni198up{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.ni198 .rays,.ni198 .sp i{animation:none}.ni198.in .bg,.ni198.in .ic,.ni198.in .tx{animation:none}.ni198 .sp i{opacity:.8}}
+@media (max-height:620px){.ni198 .ic,.ni198 .ic img{width:128px;height:128px}.ni198 .ic img{border-radius:29px}.ni198 .nm{font-size:26px}.ni198 .tx{margin-top:18px;gap:7px}}
 .ic196{gap:14px;max-height:90%}
 .ic196 .cp.cap{margin:0;font:700 11px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
 .ic196 .cur{display:flex;align-items:center;gap:14px;padding:12px;background:#22323a;box-shadow:inset 0 0 0 2px var(--gold);flex:none}
@@ -36744,7 +36777,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
         `<button type="button" class="hp" data-rg188="farm">${pen('farm')}Fusion TD</button>` +
       `</div></div>` +
       `<p class="foot lk"><a href="/assistance/" target="_blank" rel="noopener">Assistance</a> · <a href="/confidentialite/" target="_blank" rel="noopener">Confidentialité</a></p>` +
-      `<p class="foot">Les Joutes · version 197 · lesjoutes.fr</p>`;
+      `<p class="foot">Les Joutes · version 198 · lesjoutes.fr</p>`;
     set.insertBefore(el, set.firstChild);
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
@@ -36828,6 +36861,77 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
     const sh = v.querySelector('.ic196'); if (sh) sh.scrollTop = sc;
     if (ICS.det) { const b = v.querySelector('.ic196d .ok'); if (b) b.focus({ preventScroll: true }); }
   }
+  /* ---------------------------------------------------------------- version 198 · « Nouvelle icône » (Patrick, 01/12, 22 h 58 : « nouvelle icone : A »)
+     A légendaire that a game opened is opened big over the end of the game, as an outfit is (« La porter ») and after it: the icon in
+     rays of gold, « Nouvelle icône · Légendaire », its name, the défi it took, where the general's légendaires stand, « La mettre comme
+     icône » or « Plus tard ». One scene per icon; the icons already owned when this version arrives are not celebrated ('lj-icon-cel'). */
+  const NI = { el: null, q: [], cur: '', seen: null, tm: 0 };
+  const niCel = () => { try { const a = JSON.parse(localStorage.getItem('lj-icon-cel') || 'null'); return Array.isArray(a) ? a : null; } catch (e) { return null; } };
+  const niCelSet = a => { try { localStorage.setItem('lj-icon-cel', JSON.stringify(a)); } catch (e) {} };
+  try { if (!niCel()) niCelSet(ICONS.filter(I => I.leg && icOwned(I)).map(I => I.k)); } catch (e) {}
+  function niLine(I) {
+    const [t, n] = I.need, le = I.g.le;
+    return { lvl: `niveau ${n} avec ${le}`, win: `${n} parties gagnées avec ${le}`, flaw: 'une partie gagnée sans perdre une vie', defis: `${n} défis du jour gagnés`,
+      wins: `${n} parties gagnées`, wave: `${n} vagues tenues dans une partie`, stolen: `${n} vies volées`, palets: `${n} Entractes gagnés`, towers: `${n} tours bâties`,
+      bosses: `${n} boss abattus`, story: 'les 4 chapitres du mode histoire' }[t] || I.short;
+  }
+  function niCheck() {
+    const cel = niCel() || [], fresh = ICONS.filter(I => I.leg && icOwned(I) && !cel.includes(I.k));
+    if (!fresh.length) return;
+    niCelSet(cel.concat(fresh.map(I => I.k)));
+    for (const I of fresh) if (!NI.q.includes(I.k)) NI.q.push(I.k);
+    niNext(1400);
+  }
+  // after the plate, and after « La porter » if a game opened an outfit too
+  function niNext(wait) {
+    clearTimeout(NI.tm);
+    NI.tm = setTimeout(function go() {
+      if (NI.cur || !NI.q.length) return;
+      if ((typeof RV !== 'undefined' && RV.open) || (typeof HS !== 'undefined' && HS.view === 'chend')) { NI.tm = setTimeout(go, 600); return; }
+      niShow(NI.q.shift());
+    }, wait || 0);
+  }
+  function niEl() {
+    if (NI.el) return NI.el;
+    const el = NI.el = document.createElement('div'); el.id = 'ni198'; el.className = 'ni198'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="bg" aria-hidden="true"></div><div class="glow" aria-hidden="true"></div><div class="rays" aria-hidden="true"></div><div class="sp" aria-hidden="true">' +
+      Array.from({ length: 9 }, (_, i) => `<i style="--d:${(i * 0.37) % 2.2}s"></i>`).join('') + '</div>' +
+      '<div class="ic"><span class="tag">Débloquée</span><img alt=""></div>' +
+      '<div class="tx"><span class="cp">Nouvelle icône · Légendaire</span><b class="nm"></b><span class="ln"></span>' +
+      '<div class="pr"><span class="pl"></span><em></em><span class="br"><i></i></span></div>' +
+      '<div class="bt"><button type="button" class="go" id="ni198Go">La mettre comme icône</button><button type="button" class="ltr" id="ni198No">Plus tard</button></div></div>';
+    document.body.appendChild(el);
+    el.querySelector('#ni198Go').addEventListener('click', () => {
+      try { audioInit(); sfx('click'); localStorage.setItem('lj-icon', NI.cur); } catch (e) {}
+      const I = ICON_OF[NI.cur]; try { iconApply(); } catch (e) {} try { icons(); } catch (e) {}
+      if (I) try { toast(`Icône du jeu : ${I.n}`, 'gold'); } catch (e) {}
+      niHide();
+    });
+    el.querySelector('#ni198No').addEventListener('click', () => { try { audioInit(); sfx('click'); } catch (e) {} niHide(); });
+    return el;
+  }
+  function niShow(k) {
+    const I = ICON_OF[k]; if (!I || !icOwned(I)) return niNext(0);
+    const el = niEl(); NI.cur = k;
+    el.querySelector('.ic img').src = I.src.replace(IC_V, '') + IC_V;
+    el.querySelector('.nm').textContent = I.n;
+    el.querySelector('.ln').textContent = `Défi réussi : ${niLine(I)}.`;
+    const L = ICONS.filter(x => x.leg && x.g === I.g), n = L.filter(icOwned).length;
+    el.querySelector('.pl').textContent = `Légendaires ${I.g.le.startsWith('l’') ? 'de l’' + I.g.le.slice(2) : 'du ' + I.g.le.slice(3)}`;
+    el.querySelector('.pr em').textContent = `${n} / ${L.length}`;
+    el.querySelector('.pr .br i').style.width = Math.round(100 * n / L.length) + '%';
+    el.setAttribute('aria-label', `Nouvelle icône : ${I.n}`);
+    el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+    try { const s0 = icSeen(); if (!s0.includes(k)) localStorage.setItem('lj-icon-seen', JSON.stringify(s0.concat([k]))); } catch (e) {}
+    try { icons(); } catch (e) {}
+  }
+  function niHide() { if (NI.el) NI.el.hidden = true; NI.cur = ''; niNext(500); }
+  if (typeof pfShow === 'function') { const base = pfShow; pfShow = function () {
+    const r = base.apply(this, arguments), L = (typeof PFX !== 'undefined') ? PFX.last : null;
+    if (L && NI.seen !== L) { NI.seen = L; try { niCheck(); } catch (e) {} }
+    return r;
+  }; }
+  if (navigator.webdriver) window.__ni198 = { check: niCheck, show: niShow };
   function sync() {
     if (!$('rg188')) return;
     const set = (id, on, dis) => { const b = $(id); if (!b) return; b.setAttribute('aria-checked', String(!!on)); b.disabled = !!dis; };
