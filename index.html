@@ -37658,7 +37658,7 @@ async function vcBuy() {
 }
 async function vcRestore(quiet) {
   const P = vcPlugin(); if (!P || !P.restaurer) { if (!quiet) toast('La restauration arrive avec la prochaine version de l’appli'); return; }
-  try { const r = await P.restaurer({ produit: VC_PRODUCT, synchro: !quiet });      // quiet (at launch): no App Store sync, it can ask for the password if (r && r.ok) { vcGrant(quiet); if (!quiet) toast('Achat restauré : tout est ouvert'); } else if (!quiet) toast('Aucun achat trouvé sur ce compte Apple'); }
+  try { const r = await P.restaurer({ produit: VC_PRODUCT, synchro: !quiet }); if (r && r.ok) { vcGrant(quiet); if (!quiet) toast('Achat restauré : tout est ouvert'); } else if (!quiet) toast('Aucun achat trouvé sur ce compte Apple'); }
   catch (e) { if (!quiet) toast('La restauration n’a pas abouti'); }
 }
 // in the app, at launch: the store says quietly whether this Apple account already bought it
