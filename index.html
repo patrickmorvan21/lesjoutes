@@ -4488,7 +4488,6 @@ function showBubble(k, i) {   // v200: not while « Passer à la fin » runs
   d.append(nm, tx); d.style.boxShadow = `inset 0 -3px 0 ${pc(k)}, 0 6px 14px rgba(0,0,0,.35)`;
   const W = innerWidth, left = Math.min(Math.max(8, r.left + (el === riv ? 12 : 0)), W - 190);
   d.style.left = left + 'px'; d.style.top = (Math.max(r.bottom, $('hud').getBoundingClientRect().bottom) + 8 + n * 40) + 'px';   // v199: under the whole top bar
-  d.style.transform = `rotate(${[-3, 2.5, -2, 3][(k + i) % 4]}deg)`;
   $('bubbles').appendChild(d); setTimeout(() => d.remove(), 2400);
   sfx('pop');
 }
