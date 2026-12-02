@@ -2278,6 +2278,8 @@ html body #defiBtn.df-card>.cr113{display:none!important}
 .hud-row .wave .wbar{position:absolute;left:4px;right:4px;bottom:1px;height:3px;background:var(--panel2)}
 .hud-row .wave .wbar i{display:block;height:100%;width:0;background:var(--gold2,#ad9150)}
 .hud-row #menuBtn{order:4;width:38px;height:38px}
+.ff200{position:fixed;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;height:44px;padding:0 18px;border:0;border-radius:0;background:var(--gold);color:#16232a;font:700 16px/1 var(--f);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 6px 14px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}.ff200[hidden]{display:none}.ff200:disabled{opacity:.85;cursor:default}.ff200:disabled svg{animation:ff200p .6s steps(2) infinite}@keyframes ff200p{50%{opacity:.35}}
+#endFF[hidden]{display:none}
 #emoBtn{order:4;width:38px;height:38px;color:var(--ink)}#emoBtn[hidden]{display:none}#emoBtn[aria-expanded="true"]{background:var(--gold);color:#16232a}#emoBtn[aria-expanded="true"] .dt{fill:var(--gold)}
 #wheel{z-index:30;display:grid;grid-template-columns:1fr 1fr;width:220px;box-sizing:border-box}#wheel[hidden]{display:none}#wheel button{min-height:44px;font-size:16px;color:var(--ink)}#wheel button:active{background:var(--gold);color:#16232a}
 .hud-row #menuBtn [data-icon]{display:grid;transform:scale(.62)}
@@ -2352,6 +2354,7 @@ html body #defiBtn.df-card>.cr113{display:none!important}
   <div class="items" id="items"></div>
 </div></footer>
 <div class="spec" id="specBar" hidden>Tu regardes la partie</div>
+<button class="ff200" id="ffBtn" type="button" hidden><svg width="18" height="12" viewBox="0 0 9 6" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0zM5 0h1v1h1v1h1v1h1v1H8v1H7v1H6v1H5z" transform="scale(1 .86)"/></svg><span>Passer à la fin</span></button>
 
 <div class="ov scene" id="startOv" data-view="home">
   <!-- the moving picture behind the home: a world that plays itself (js_bg.js); the doors and the table have none -->
@@ -2930,6 +2933,7 @@ function buzz(name) {
 }
 const sxLast = {}, sxRecent = [];
 function sfx(name) {
+  if (G && G.ff && !G.ended) return;   // v200
   try { buzz(name); } catch (e) {}
   if (!SFX.on || !SFX.ctx) return;
   const v = SXS[name];
@@ -4466,7 +4470,9 @@ function showTaunt() { return;
   clearTimeout(tauntT); tauntT = setTimeout(() => { t.hidden = true; }, 3000);
 }
 $('taunt').addEventListener('click', () => { act(['m', 0]); $('taunt').hidden = true; });
-function showBubble(k, i) {   // version 195: the bubbles are back, under the top bar, with the player's name (opponents taunt you again)
+function showBubble(k, i) {   // v200: not while « Passer à la fin » runs
+  if (G && G.ff && !G.ended) return;
+  // version 195: the bubbles are back, under the top bar, with the player's name (opponents taunt you again)
   if (!EMOTES[i] || !G.b[k]) return;
   const vis = e => e && e.offsetParent && e.getBoundingClientRect().width > 0;
   const riv = $('rivals'); let el = k === G.me ? $('meChip') : document.querySelector(`#rivals .who[data-k="${k}"]`);
@@ -4487,6 +4493,7 @@ function showBubble(k, i) {   // version 195: the bubbles are back, under the to
   sfx('pop');
 }
 function toast(txt, cls = '') {
+  if (G && G.ff && !G.ended) return;   // v200
   const box = $('toasts'), el = document.createElement('div');
   el.className = 'toast ' + cls; el.textContent = txt; box.insertBefore(el, $('buffs').nextSibling);
   while (box.children.length > 4) box.lastChild.remove();
@@ -9599,6 +9606,23 @@ function finish(winner) {
   showOv('menuOv', false);
   setTimeout(() => { if (G && G.ended) showOv('endOv', true); }, 600);
 }
+function ffStart() {   // v200
+  if (!G || !G.running || G.ended || NET.mode !== 'solo') return;
+  try { sfx('click'); } catch (e) {}
+  G.ff = true; G.paused = false; G.watching = false; showOv('endOv', false); closePop(); toggleWheel(false);
+  const b = $('ffBtn'); b.disabled = true; b.querySelector('span').textContent = 'Vers la fin…';
+}
+function ffSync() {
+  const b = $('ffBtn'); if (!b) return;
+  const on = !!(G && G.running && !G.ended && NET.mode === 'solo' && G.b[G.me] && !G.b[G.me].alive && !G.guide && !G.guided && $('endOv').hidden);
+  if (b.hidden === on) b.hidden = !on;
+  if (on && G.ff) { const w = (typeof waveIdx === 'function' ? waveIdx() : 0); const t = $('waveNum') ? $('waveNum').textContent : ''; b.querySelector('span').textContent = 'Vers la fin… ' + (t || ''); }
+  if (!on) { if (!G || G.ended || !G.ff) { b.disabled = false; b.querySelector('span').textContent = 'Passer à la fin'; } if (G && G.ended) G.ff = false; return; }
+  const sb = $('specBar'), dk = $('dock'), ref = sb && !sb.hidden ? sb.getBoundingClientRect().top : dk && !dk.hidden ? dk.getBoundingClientRect().top : innerHeight - 20;
+  b.style.top = Math.round(ref - b.offsetHeight - 10) + 'px';
+}
+setInterval(ffSync, 250);
+$('ffBtn').addEventListener('click', ffStart);
 function showSpectate() {
   const ghost = G.b[G.me].ghost;
   $('endKick').textContent = 'Éliminé'; $('endTitle').textContent = 'Ta clairière est tombée';
@@ -9606,8 +9630,11 @@ function showSpectate() {
   renderSummary(false); jtFinHide();
   $('endMain').textContent = ghost ? 'Continuer en fantôme' : 'Regarder la fin'; $('endMain').disabled = false; $('endAlt').textContent = 'Quitter la partie'; $('endRe').hidden = true; $('endMain').className = 'go';
   G.watching = true; G.aim = null; closePop(); toggleWheel(false); setDock(); layout();
+  { const ff = $('endFF'); if (ff) ff.hidden = NET.mode !== 'solo'; }   // v200
   setTimeout(() => { if (G.watching && !G.ended) showOv('endOv', true); }, 500);
 }
+{ const m = $('endMain'), ff = document.createElement('button'); ff.type = 'button'; ff.id = 'endFF'; ff.className = 'sec ff200c'; ff.hidden = true; ff.textContent = 'Passer à la fin'; m.after(ff); ff.addEventListener('click', ffStart); }   // v200
+setInterval(() => { const ff = $('endFF'); if (ff && !ff.hidden && (!G || G.ended || !G.watching)) ff.hidden = true; }, 300);
 $('endMain').addEventListener('click', () => {
   if (G && G.watching && !G.ended) { G.watching = false; showOv('endOv', false); goCam(allCam()); return; }
   if (NET.mode === 'solo') { showOv('endOv', false); startSolo(); }
@@ -10245,6 +10272,7 @@ function guideDraw(x) {
 var SPECM = { last: {}, low: {} };
 function specOn() { return !!(G && G.running && !G.ended && !G.quiet && (G.spec || (G.b[G.me] && !G.b[G.me].alive))); }
 function specSay(key, txt, gap = 6) {
+  if (G && G.ff && !G.ended) return;   // v200
   if (!specOn() || !SPECM) return;
   const now = performance.now(); if (now - (SPECM.last[key] || 0) < gap * 1000) return; SPECM.last[key] = now;
   toast(txt, 'specnote');
@@ -17040,6 +17068,9 @@ function advance(now) {
   const live = G.running && !G.ended;
   if (live && NET.mode === 'client') { if (G.entr) jtEntrClientFrame(); else clientStep(Math.min(rdt, 0.1)); }
   else if (live && G.entr && !G.paused) jtEntrStep(Math.min(rdt, 0.05) * G.speed);
+  else if (live && G.ff) {   // v200: « Passer à la fin », as many steps as 28 ms allow, every frame
+    const t0 = performance.now(); while (!G.ended && performance.now() - t0 < 140) step(0.05);
+  }
   else if (live && !G.paused) {
     let left = rdt * G.speed;
     while (left > 0 && !G.ended) { const d = Math.min(0.05, left); step(d); left -= d; }
@@ -17056,6 +17087,7 @@ const SO = $('startOv');   // opaque in every one of its screens: nothing to dra
 function frame(now) {
   HomeBG.tick(now);
   const rdt = advance(now);
+  if (G && G.ff && !G.ended) { G.ffN = (G.ffN || 0) + 1; if (G.ffN % 4) { requestAnimationFrame(frame); return; } }   // v200: draw one frame in six while it runs
   if (G) { updateCam(rdt); updateFx(rdt); if (SO.hidden && !(GEMX && GEMX.open) && !(typeof FARMX !== 'undefined' && FARMX.open)) { render(); envoyDraw(rdt); updateUI(); } }
   requestAnimationFrame(frame);
 }
@@ -17133,7 +17165,7 @@ function fouEl() {
 // he speaks over a game on the screen: not under the palet, a menu or the end card
 function fouLive() { return !!(G && G.running && !G.ended && !G.entr && !G.quiet && $('startOv').hidden && $('menuOv').hidden && $('endOv').hidden); }
 function fouSay(html, o = {}) {
-  if (!fouLive()) return false;
+  if (!fouLive() || (G && G.ff && !G.ended)) return false;   // v200
   const now = performance.now();
   if (FOU.g !== G) { fouClear(); FOU.g = G; }
   FOU.q = FOU.q.filter(it => now - it.at < 7000);
@@ -36789,7 +36821,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
         `<button type="button" class="hp" data-rg188="farm">${pen('farm')}Fusion TD</button>` +
       `</div></div>` +
       `<p class="foot lk"><a href="/assistance/" target="_blank" rel="noopener">Assistance</a> · <a href="/confidentialite/" target="_blank" rel="noopener">Confidentialité</a></p>` +
-      `<p class="foot">Les Joutes · version 199 · lesjoutes.fr</p>`;
+      `<p class="foot">Les Joutes · version 200 · lesjoutes.fr</p>`;
     set.insertBefore(el, set.firstChild);
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
