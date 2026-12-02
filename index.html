@@ -37443,7 +37443,7 @@ const VC_NATIVE = (() => { try { const C = window.Capacitor; return !!(C && C.is
 const vcPlugin = () => { try { const C = window.Capacitor; if (!VC_NATIVE) return null; return (C.Plugins && C.Plugins.Achats) || (C.registerPlugin ? C.registerPlugin('Achats') : null); } catch (e) { return null; } };
 try { VC.full = localStorage.getItem('ddl-vc') === '1'; } catch (e) {}
 try { const raw = JSON.parse(localStorage.getItem(PROF_KEY) || 'null'); if (raw && raw.vc) VC.full = true; } catch (e) {}
-const vcFull = () => !VC_ON || VC.full || !!(VIP && VIP.on);
+const vcFull = () => !VC_ON || VC.full || (!VC_NATIVE && !!(VIP && VIP.on));      // in the app, Apple forbids opening paid content with one's own codes (3.1.1): VIP counts only on the site
 { const base = profFix; profFix = function (o) { const p = base.apply(this, arguments); if ((o && o.vc) || VC.full) p.vc = 1; return p; }; }
 if (VC.full) PMETA.vc = 1;
 const vcFree = (kind, k) => vcFull() || (VC_FREE[kind] || []).includes(k);
