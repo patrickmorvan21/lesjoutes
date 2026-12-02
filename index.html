@@ -29669,7 +29669,8 @@ var HS = (function () {
       el(); b = document.createElement('button'); b.type = 'button'; b.id = 'histBtn';
       b.addEventListener('click', () => { try { audioInit(); } catch (e) {} click(); enter(); });
     }
-    if (b.nextSibling !== d) d.parentNode.insertBefore(b, d);
+    { const two = document.querySelector('.hm-cta .hm-two');      // version 202: under « Jouer » (the challenge went to the modes)
+      if (two) { if (two.nextElementSibling !== b) two.after(b); } else if (b.nextSibling !== d) d.parentNode.insertBefore(b, d); }
     const n = next(), s = STAGES[Math.min(n, STAGES.length - 1)], done = n >= STAGES.length, C = CHAPS[chOf(s.i)], line = done ? `L’histoire est finie · ${total()}/60` : `Chapitre ${C.n} · ${nameOf(s)} t’attend`;
     b.innerHTML = `<span class="bgf" style="background-image:url(${HS_CH_BG[chOf(s.i)] || HS_OREE})"></span><span class="sh"></span><img class="pic" src="${A[sprOf(s)][2]}" alt="">` + `<span class="k">Histoire</span><span class="w">${esc(line)}</span>${CHEV}`;
     b.setAttribute('aria-label', `Histoire, chapitre ${C.n}, ${C.name}. ${done ? total() + ' étoiles sur 60' : nameOf(s) + ' t’attend'}`);
@@ -37119,8 +37120,10 @@ html body #defiBtn.rb189:focus-visible{outline:2px solid #e0e5e6;outline-offset:
       b.classList.remove('df-card'); b.classList.add('rb189');
       b.innerHTML = `<img class="ill" alt="" src="${ART_TROPH}"><span class="tt">Défi du jour</span><span class="rc" id="rb189R"></span><span class="go">${DF_CHEV}</span><span id="dfCardBg" hidden></span><span id="dfCardW" hidden></span>`;
     }
-    const two = document.querySelector('.hm-cta .hm-two');
-    if (two && two.nextElementSibling !== b) two.after(b);
+    // version 202 (Patrick, 02/12): the challenge lives on « Jouer », under the modes; the home keeps Jouer, Histoire and the full version
+    const ml = document.querySelector('#modes .ma-list'), lastM = ml && [...ml.querySelectorAll('.mb')].pop();
+    if (lastM) { if (lastM.nextElementSibling !== b) lastM.after(b); }
+    else { const two = document.querySelector('.hm-cta .hm-two'); if (two && two.nextElementSibling !== b) two.after(b); }
     return b;
   }
   { const base = dfCard; dfCard = function () {
@@ -37709,14 +37712,16 @@ function vcHome() {
     vcPaint(b.querySelector('.vc-pop .vc-sp'), k, myCol, s);
     b.addEventListener('click', () => { try { audioInit(); } catch (e) {} try { sfx('click'); } catch (e) {} vcOpen('home'); });
   }
-  // below the last of the home's cards (the défi, the story)
-  const P = d.parentNode, cards = [d, $('histBtn')].filter(x => x && x.parentNode === P);
-  const lastC = cards.sort((a, c) => (a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1)[cards.length - 1];
-  if (lastC.nextSibling !== b) P.insertBefore(b, lastC.nextSibling);
-  b.hidden = !!d.hidden;
+  // under the story's card (or under « Jouer »)
+  const h = $('histBtn'), two = document.querySelector('.hm-cta .hm-two'), at = (h && h.parentNode) ? h : two; if (!at) return;
+  if (at.nextElementSibling !== b) at.after(b);
+  b.hidden = !!(h ? h.hidden : d.hidden);
 }
 { const base = showPanel; showPanel = function (p) { const r = base.apply(this, arguments); if (p === 'home') { try { vcHome(); } catch (e) {} } return r; }; }
 setTimeout(() => { try { vcHome(); } catch (e) {} }, 0);
+// the challenge on « Jouer »: its back arrow comes back to « Jouer »
+{ const base = dfOpen; dfOpen = function (from) { if ((from || 'home') === 'home') { const m = $('modes'); if (m && !m.hidden && m.offsetParent) from = 'modes'; } return base.call(this, from); }; }
+$('dfBack').addEventListener('click', e => { if (DFX.from !== 'modes') return; e.stopImmediatePropagation(); sfx('back'); showPanel('modes'); }, true);
 /* ================================================================ /version 202 */
 
 
