@@ -37519,8 +37519,9 @@ function vcPaint(el, k, col, s) {
   const d = LEG_D[k]; if (!d || !el) return;
   const W = d.w * s, H = d.h * s;
   el.style.width = W + 'px'; el.style.height = H + 'px';
-  el.style.setProperty('--nf', d.nf); el.style.setProperty('--t', (d.nf * d.step) + 's'); el.style.setProperty('--end', (-W * d.nf) + 'px');
-  el.style.backgroundSize = `${W * d.nf}px ${H}px`;
+  // Patrick, 02/12: the outfits stand still (their still, the art's last frame), at home, in the volet, on the cards
+  const nf = Math.max(d.nf, d.still + 1);
+  el.style.backgroundSize = `${W * nf}px ${H}px`; el.style.backgroundPosition = `${-W * d.still}px 0`;
   const set = () => { const u = vcStripUrl(k, col); if (u) el.style.backgroundImage = `url(${u})`; };
   legWhen(k, set);
 }
@@ -37534,12 +37535,12 @@ body.vc-off #terStrip .tcar-t:not([data-ter="nuit"])::after,body.vc-off #gtStrip
 @keyframes vcUp{from{transform:translateY(40px);opacity:0}}@keyframes vcFade{from{opacity:0}}
 #vcOv .vc-eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--g1)}
 #vcOv h3{font:400 32px/1 var(--ft);margin:0;color:var(--ink);text-align:center;text-wrap:balance}
-#vcOv .vc-sp{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat;animation:vcSp var(--t) steps(var(--nf)) infinite}
+#vcOv .vc-sp{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat}
 @keyframes vcSp{from{background-position:0 0}to{background-position:var(--end) 0}}
 #vcOv .vc-show{position:relative;overflow:hidden;flex:none;height:280px;background:url(${VC_IMG.bg}) 50% -8px/393px 295px no-repeat #172328;image-rendering:pixelated}
 #vcOv .vc-show::after{content:"";position:absolute;inset:auto 0 0;height:96px;background:linear-gradient(rgba(14,20,24,0),rgba(14,20,24,.85));pointer-events:none}
 #vcOv .vc-sh-top{position:absolute;left:16px;right:16px;top:12px;display:flex;justify-content:space-between;align-items:center;z-index:3}
-#vcOv .vc-big{transition:opacity .3s}
+
 #vcOv .vc-arr{position:absolute;top:104px;z-index:3;width:44px;height:56px;border:0;padding:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;filter:drop-shadow(0 2px 0 rgba(8,14,18,.55))}
 #vcOv .vc-arr.l{left:2px}#vcOv .vc-arr.r{right:2px}#vcOv .vc-arr.l svg{transform:scaleX(-1)}
 #vcOv .vc-cls{width:44px;height:44px;margin:-14px -14px -14px 0;border:0;padding:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;filter:drop-shadow(0 2px 0 rgba(8,14,18,.55))}
@@ -37576,8 +37577,8 @@ function vcEl() {
   v.addEventListener('click', e => {
     const t = e.target;
     if (t.classList.contains('vc-dim') || t.closest('.vc-cls')) { try { sfx('back'); } catch (er) {} vcClose(); return; }
-    if (t.closest('.vc-arr.l')) { vcGo(-1); vcAuto(); return; }
-    if (t.closest('.vc-arr.r')) { vcGo(1); vcAuto(); return; }
+    if (t.closest('.vc-arr.l')) { vcGo(-1); return; }
+    if (t.closest('.vc-arr.r')) { vcGo(1); return; }
     if (t.closest('#vcBuy')) { vcBuy(); return; }
     if (t.closest('#vcRest')) { vcRestore(); return; }
   });
@@ -37626,10 +37627,10 @@ function vcShow() {
 }
 function vcGo(n) {
   const v = $('vcOv'); if (!v) return; const el = v.querySelector('.vc-big'), N = VC_ROSTER.length + 1;
-  el.style.opacity = 0; clearTimeout(VCV.ft);
-  VCV.ft = setTimeout(() => { VCV.i = (VCV.i + n + N) % N; vcShow(); el.style.opacity = 1; }, 300);
+  try { sfx('click'); } catch (e) {}
+  VCV.i = (VCV.i + n + N) % N; vcShow();      // Patrick, 02/12: no fade, the next one at once
 }
-function vcAuto() { clearInterval(VCV.tm); VCV.tm = 0; if (!champStill.matches) VCV.tm = setInterval(() => { if ($('vcOv') && !$('vcOv').hidden) vcGo(1); }, 3400); }
+function vcAuto() { clearInterval(VCV.tm); VCV.tm = 0; }      // Patrick, 02/12: the showcase does not turn by itself
 function vcOpen(from) {
   VCV.from = from || ''; VCV.i = 0;
   const v = vcEl(); vcDraw(); v.hidden = false; vcAuto();
@@ -37681,7 +37682,7 @@ window.vcTest = on => { if (on) vcGrant(true); else { VC.full = false; delete PM
 @keyframes vcRise{0%{transform:translate(0,0);opacity:0}10%{opacity:1}60%{opacity:.8}100%{transform:translate(var(--dx,4px),-62px);opacity:0}}
 #vcHome .vc-tile{width:56px;height:52px;flex:none;position:relative;z-index:2;border-right:2px solid rgba(173,145,80,.6)}
 #vcHome .vc-pop{position:absolute;left:0;top:-14px;width:58px;height:68px;overflow:hidden;pointer-events:none;z-index:3}
-#vcHome .vc-pop .vc-sp{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat;animation:vcSp var(--t) steps(var(--nf)) infinite}
+#vcHome .vc-pop .vc-sp{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat}
 #vcHome .vc-tx{position:relative;z-index:2;flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 #vcHome .vc-lbl{font:700 11px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:#d8bf78}
 #vcHome .vc-m{font:400 25px/1 var(--ft);color:#f3e2a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #0b1216}
@@ -37691,8 +37692,9 @@ window.vcTest = on => { if (on) vcGrant(true); else { VC.full = false; delete PM
 @media (prefers-reduced-motion:reduce){#vcHome .vc-emb i{animation:none;opacity:.5}#vcHome .vc-pop .vc-sp{animation:none}}
 `; document.head.appendChild(st); })();
 // the outfit at the door changes at each visit (one of the showcase's, in the player's colour)
-const VC_POP = [['ours', 'orage', 1.0, -38, -34], ['renard', 'kitsune', 0.62, -9, -2], ['cerf', 'aurore', 0.82, -21, -26], ['griffon', 'temps', 0.85, 2, -12]];
-let VC_POPI = 0; try { VC_POPI = ((+localStorage.getItem('ddl-vc-pop') || 0) + 1) % VC_POP.length; localStorage.setItem('ddl-vc-pop', String(VC_POPI)); } catch (e) {}
+// Patrick, 02/12: still, one legendary at each launch (the showcase's, in turn: the first launch shows the first)
+const VC_POP = VC_ROSTER;
+let VC_POPI = 0; try { const v = localStorage.getItem('ddl-vc-pop'); VC_POPI = v == null ? 0 : ((+v || 0) + 1) % VC_POP.length; localStorage.setItem('ddl-vc-pop', String(VC_POPI)); } catch (e) {}
 function vcHome() {
   const d = $('defiBtn'); if (!d || !d.parentNode) return;
   let b = $('vcHome');
@@ -37700,9 +37702,11 @@ function vcHome() {
   if (!b) {
     b = document.createElement('button'); b.type = 'button'; b.id = 'vcHome'; b.setAttribute('aria-label', 'Version complète : débloque tout le jeu');
     let h = ''; for (let i = 0; i < 60; i++) { const x = Math.pow(Math.random(), 1.6) * 100, du = 2.2 + Math.random() * 2.6, dl = -Math.random() * 5, dx = (Math.random() * 16 - 8).toFixed(1), c = ['#f3c76a', '#e39a4a', '#f3e2a6', '#d8bf78'][i % 4]; h += `<i class="${i % 5 ? '' : 'b'}" style="left:${x.toFixed(1)}%;--d:${du.toFixed(2)}s;--dl:${dl.toFixed(2)}s;--dx:${dx}px;--c:${c}"></i>`; }
-    const [m, k, s, x, y] = VC_POP[VC_POPI];
+    const [m, kk, col] = VC_POP[VC_POPI], k = vcK(m, kk), d = LEG_D[k], C = CHAMP[m];
+    // the general a little taller than the tile, his feet on its floor, his head above the block
+    const s = 60 / C.H, x = Math.round(29 - (d.ox + C.W / 2) * s), y = Math.round(66 - (d.oy + C.H) * s);
     b.innerHTML = `<span class="vc-emb">${h}</span><span class="vc-tile"></span><span class="vc-pop"><i class="vc-sp" style="left:${x}px;top:${y}px"></i></span><span class="vc-tx"><span class="vc-lbl">Version complète</span><span class="vc-m">Débloque tout le jeu</span></span><span class="vc-chev">${VC_SVG_CHEV}</span>`;
-    vcPaint(b.querySelector('.vc-pop .vc-sp'), vcK(m, k), myCol, s);
+    vcPaint(b.querySelector('.vc-pop .vc-sp'), k, myCol, s);
     b.addEventListener('click', () => { try { audioInit(); } catch (e) {} try { sfx('click'); } catch (e) {} vcOpen('home'); });
   }
   // below the last of the home's cards (the défi, the story)
