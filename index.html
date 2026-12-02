@@ -2278,6 +2278,8 @@ html body #defiBtn.df-card>.cr113{display:none!important}
 .hud-row .wave .wbar{position:absolute;left:4px;right:4px;bottom:1px;height:3px;background:var(--panel2)}
 .hud-row .wave .wbar i{display:block;height:100%;width:0;background:var(--gold2,#ad9150)}
 .hud-row #menuBtn{order:4;width:38px;height:38px}
+#emoBtn{order:4;width:38px;height:38px;color:var(--ink)}#emoBtn[hidden]{display:none}#emoBtn[aria-expanded="true"]{background:var(--gold);color:#16232a}#emoBtn[aria-expanded="true"] .dt{fill:var(--gold)}
+#wheel{z-index:30;display:grid;grid-template-columns:1fr 1fr;width:220px;box-sizing:border-box}#wheel[hidden]{display:none}#wheel button{min-height:44px;font-size:16px;color:var(--ink)}#wheel button:active{background:var(--gold);color:#16232a}
 .hud-row #menuBtn [data-icon]{display:grid;transform:scale(.62)}
 .rivals{gap:4px;margin-top:1px}
 .rivals .who{height:30px;max-width:none;background:var(--panel2);padding:0 5px 0 4px}
@@ -2304,6 +2306,7 @@ html body #defiBtn.df-card>.cr113{display:none!important}
       <b id="gold">40</b>
       <span class="inc" title="Revenu versé toutes les 10 s"><em id="inc">+5</em><i class="pay"><b id="payRing"></b></i></span>
     </div>
+    <button class="icon-btn" id="emoBtn" type="button" aria-label="Envoyer une émote" aria-expanded="false" hidden><svg width="20" height="18" viewBox="0 0 10 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h8v1h1v5H9v1H4L2 9V7H1V6H0V1h1z"/><path class="dt" fill="var(--panel2)" d="M2 3h1v1H2zM4.5 3h1v1h-1zM7 3h1v1H7z"/></svg></button>
     <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu"><span data-icon="pause"></span></button>
   </div>
   <div class="rivals" id="rivals"></div>
@@ -4160,7 +4163,7 @@ function layout() {
   const top = $('hud').getBoundingClientRect().bottom - 6;
   const bottom = !$('specBar').hidden ? $('specBar').getBoundingClientRect().top - 8 : $('dock').getBoundingClientRect().top + 4;
   view.top = top; view.bottom = bottom; view.h = bottom - top; view.cx = W / 2; view.cy = (top + bottom) / 2;
-  $('toasts').style.top = (top + 6) + 'px';
+  jtToastsTop(top + 6);
   arrange();
   if (G && !G.userCam) Object.assign(cam, G.running ? homeCam() : allCam());
 }
@@ -4446,7 +4449,14 @@ function toggleWheel(open) {
   if (open && (!G || G.spec)) open = false;
   w.hidden = !open;
   if (open) { const r = $('meChip').getBoundingClientRect(); w.style.left = Math.max(16, r.left) + 'px'; w.style.top = (r.bottom + 8) + 'px'; $('taunt').hidden = true; }
+  // v199: under the emote button, right-aligned with it, and over the rival's band
+  const eb = $('emoBtn'); if (eb) eb.setAttribute('aria-expanded', String(open));
+  if (open && eb && !eb.hidden) { const r = eb.getBoundingClientRect(), hb = $('hud').getBoundingClientRect().bottom; w.style.left = Math.max(16, Math.min(r.right - w.offsetWidth, innerWidth - 16 - w.offsetWidth)) + 'px'; w.style.top = (hb + 8) + 'px'; }
 }
+$('emoBtn').addEventListener('click', e => { e.stopPropagation(); if (!G || G.spec) return; sfx('click'); toggleWheel(); });
+document.addEventListener('pointerdown', e => { const w = $('wheel'); if (!w.hidden && !w.contains(e.target) && e.target !== $('emoBtn') && !$('emoBtn').contains(e.target)) toggleWheel(false); }, true);
+function emoBtnSync() { const b = $('emoBtn'); if (!b) return; const on = !!(G && !G.spec && !G.ended && !G.quiet && !G.watching && !G.guide && !G.guided); if (b.hidden === on) b.hidden = !on; if (!on && !$('wheel').hidden) toggleWheel(false); }
+setInterval(emoBtnSync, 500);
 $('wheel').addEventListener('click', e => { const b = e.target.closest('[data-em]'); if (!b) return; act(['m', +b.dataset.em]); toggleWheel(false); });
 let tauntT = null;
 function showTaunt() { return;
@@ -4471,7 +4481,7 @@ function showBubble(k, i) {   // version 195: the bubbles are back, under the to
   const tx = document.createElement('span'); tx.textContent = EMOTES[i];
   d.append(nm, tx); d.style.boxShadow = `inset 0 -3px 0 ${pc(k)}, 0 6px 14px rgba(0,0,0,.35)`;
   const W = innerWidth, left = Math.min(Math.max(8, r.left + (el === riv ? 12 : 0)), W - 190);
-  d.style.left = left + 'px'; d.style.top = (r.bottom + 8 + n * 40) + 'px';
+  d.style.left = left + 'px'; d.style.top = (Math.max(r.bottom, $('hud').getBoundingClientRect().bottom) + 8 + n * 40) + 'px';   // v199: under the whole top bar
   d.style.transform = `rotate(${[-3, 2.5, -2, 3][(k + i) % 4]}deg)`;
   $('bubbles').appendChild(d); setTimeout(() => d.remove(), 2400);
   sfx('pop');
@@ -9479,6 +9489,7 @@ function updateUI() {
   const bk = `${Math.ceil(me.rage)}|${me.free}`;
   if (cache.buffs !== bk) {
     cache.buffs = bk;
+    jtToastsTop(parseFloat($('toasts').style.top) || 0);
     $('buffs').innerHTML = (me.rage > 0 ? `<span class="buff rage">Rage · ${Math.ceil(me.rage)} s</span>` : '') + (me.free > 0 ? `<span class="buff free">Tour offerte${me.free > 1 ? ' ×' + me.free : ''}</span>` : '');
   }
   setDock();
@@ -13256,7 +13267,7 @@ function jtWaveHud() {
   jtToastsTop(pan.getBoundingClientRect().bottom + 6);
 }
 // the notes hang under the herald's panel while it is open, under the bar otherwise
-function jtToastsTop(y) { const tb = $('toasts'), v = Math.round(y) + 'px'; if (tb.style.top !== v) tb.style.top = v; }
+function jtToastsTop(y) { const tb = $('toasts'), hb = $('hud') ? $('hud').getBoundingClientRect().bottom + 6 : 0, v = Math.round(Math.max(y || 0, hb)) + 'px'; if (tb.style.top !== v) tb.style.top = v; }   // v199: never over the rival's band
 // a game without the tournament (the menu's background game, a guest still waiting for it): the old wave counter
 function jtWaveHudOff() {
   const box = document.querySelector('.hud-row .wave');
@@ -20865,7 +20876,7 @@ function rkRow(p) {
   const mode = rkModeOf(p), key = rkKeyOf(mode, mode === 'farm' ? FTB.map : mode === 'lt' ? TERKEY : GTB.map), list = rkList(key), top = list[0];
   r.hidden = !top; if (!top) return;
   const meI = list.findIndex(o => o.me), mapN = mode === 'gem' ? (GEM_MAPS.find(m => 'gem/' + m.id === key) || {}).n : mode === 'farm' ? (FARM_MAPS.find(m => 'farm/' + m.id === key) || {}).n : (TERRAINS[key.slice(3)] || {}).n || '';
-  r.querySelector('.cp').innerHTML = 'Record' + (mapN ? `<span class="rk-mp"> · ${esc(mapN)}</span>` : '');
+  r.querySelector('.cp').textContent = 'Record';   // v199: the terrain's name is already on the left
   r.querySelector('.tx b').textContent = top.n;
   r.querySelector('.rk-sc b').textContent = profNum(top.s);
   const sm = r.querySelector('.rk-sc small');
@@ -28180,7 +28191,8 @@ body.jn112 #jn110 .jn-go{height:54px;font-size:15px}
 .tb-rows>.tcar{grid-row:3;grid-column:1/-1;min-width:0}
 .tb-rows>.tb-row.rkrow{grid-row:3;grid-column:1/-1;justify-self:end;align-self:start;z-index:2;width:auto!important;height:19px!important;min-height:0!important;padding:0 0 0 12px!important;margin:0!important;gap:8px!important;background:none!important;box-shadow:none!important;border:0!important;align-items:baseline!important}
 .tb-rows>.tb-row.rkrow[hidden]{display:none!important}
-.tb-rows>.tb-row.rkrow .ic,.tb-rows>.tb-row.rkrow>svg,.tb-rows>.tb-row.rkrow .rk-sc small{display:none!important}
+.tb-rows>.tb-row.rkrow .ic,.tb-rows>.tb-row.rkrow .rk-sc small{display:none!important}
+.tb-rows>.tb-row.rkrow>svg{display:block!important;flex:none;width:7px;height:12px;margin:0 0 0 2px!important;color:var(--gold);align-self:center;transform:translateY(1px)}
 .tb-rows>.tb-row.rkrow .tx{display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:8px!important}
 .tb-rows>.tb-row.rkrow .tx b{font:600 15px/19px var(--f)!important;letter-spacing:0!important;color:#e0e5e6!important;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .tb-rows>.tb-row.rkrow .tx{flex:none!important}
@@ -36777,7 +36789,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
         `<button type="button" class="hp" data-rg188="farm">${pen('farm')}Fusion TD</button>` +
       `</div></div>` +
       `<p class="foot lk"><a href="/assistance/" target="_blank" rel="noopener">Assistance</a> · <a href="/confidentialite/" target="_blank" rel="noopener">Confidentialité</a></p>` +
-      `<p class="foot">Les Joutes · version 198 · lesjoutes.fr</p>`;
+      `<p class="foot">Les Joutes · version 199 · lesjoutes.fr</p>`;
     set.insertBefore(el, set.firstChild);
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
