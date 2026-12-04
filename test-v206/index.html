@@ -37858,6 +37858,10 @@ body.v205b .hm-cta #histBtn .hs-chev,body.v205b .hm-cta #histBtn > svg{display:n
 body.v205b .hm-cta #histBtn .v204p{display:block;position:absolute;z-index:2;left:14px;top:96px;padding:10px 14px 13px;background:#d5bf7b;color:#1b2b34;box-shadow:inset 0 -4px 0 #a8915a,0 0 0 2px #1b2b34;font:700 13px/1 var(--f);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
 body.v205b .hm-cta .hm-two.one96 #soloBtn{height:52px!important;background:rgba(11,19,23,.86)!important;color:#f1ede2!important;box-shadow:inset 0 0 0 2px rgba(241,237,226,.16),inset 0 -4px 0 rgba(0,0,0,.3),0 0 0 2px rgba(8,14,18,.55)!important;font-size:16px!important;letter-spacing:.2em!important}
 .ma-list #defiBtn{width:100%;margin:0}
+body:not(.v205b) .hm-cta #histBtn{height:64px!important}
+body:not(.v205b) .hm-cta #histBtn .k{bottom:22px!important;font-size:26px!important}
+body:not(.v205b) .hm-cta #histBtn .w{bottom:10px!important}
+body:not(.v205b) .hm-cta #histBtn .pic{height:150px!important;top:4px!important}
 .hs-end.lost .hs-low .hs-bub.v205{max-width:226px;bottom:auto;top:8px;font-size:17px}
 .hs-bub.v205 .t{display:block;margin-top:7px;font-size:15px;font-weight:500;color:#3c4a52}
 .hs-bub.v205 em{font-style:normal;color:#b2483a}
@@ -37880,12 +37884,11 @@ body.v205b .hm-cta .hm-two.one96 #soloBtn{height:52px!important;background:rgba(
       if (solo) { const t = solo.textContent.trim().toLowerCase(); if (B && t === 'jouer') solo.textContent = 'Jouer librement'; if (!B && t === 'jouer librement') solo.textContent = 'Jouer'; }
       const list = document.querySelector('#modes .ma-list');
       if (defi && list && defiHome) {
-        if (B && defi.parentElement !== list) list.appendChild(defi);
-        if (!B && defi.parentElement !== defiHome) defiHome.insertBefore(defi, defiNext && defiNext.parentElement === defiHome ? defiNext : null);
+        if (defi.parentElement !== list) list.appendChild(defi);   // version 207: the défi lives in Jouer, never on the home
       }
       const vc = document.getElementById('vcHome'), ctaB = document.querySelector('.hm-cta');
-      if (B && vc && ctaB && vc.parentElement !== ctaB) { const wp = document.getElementById('waitPlate'); ctaB.insertBefore(vc, wp && wp.parentElement === ctaB ? wp : null); }
-      if (B && vc && defi && !vcFullSafe()) vc.hidden = false;
+      if (vc && ctaB && vc.parentElement !== ctaB) { const wp = document.getElementById('waitPlate'); ctaB.insertBefore(vc, wp && wp.parentElement === ctaB ? wp : null); }
+      if (vc && defi && !vcFullSafe()) vc.hidden = false;
       const h = document.getElementById('histBtn');
       if (h) {
         const w = h.querySelector('.w'), txt = (w && w.textContent) || h.getAttribute('aria-label') || '';
