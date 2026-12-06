@@ -29670,7 +29670,8 @@ var HS = (function () {
       el(); b = document.createElement('button'); b.type = 'button'; b.id = 'histBtn';
       b.addEventListener('click', () => { try { audioInit(); } catch (e) {} click(); enter(); });
     }
-    if (b.nextSibling !== d) d.parentNode.insertBefore(b, d);
+    { const two = document.querySelector('.hm-cta .hm-two');      // version 202: under « Jouer » (the challenge went to the modes)
+      if (two) { if (two.nextElementSibling !== b) two.after(b); } else if (b.nextSibling !== d) d.parentNode.insertBefore(b, d); }
     const n = next(), s = STAGES[Math.min(n, STAGES.length - 1)], done = n >= STAGES.length, C = CHAPS[chOf(s.i)], line = done ? `L’histoire est finie · ${total()}/60` : `Chapitre ${C.n} · ${nameOf(s)} t’attend`;
     b.innerHTML = `<span class="bgf" style="background-image:url(${HS_CH_BG[chOf(s.i)] || HS_OREE})"></span><span class="sh"></span><img class="pic" src="${A[sprOf(s)][2]}" alt="">` + `<span class="k">Histoire</span><span class="w">${esc(line)}</span>${CHEV}`;
     b.setAttribute('aria-label', `Histoire, chapitre ${C.n}, ${C.name}. ${done ? total() + ' étoiles sur 60' : nameOf(s) + ' t’attend'}`);
@@ -36824,7 +36825,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
         `<button type="button" class="hp" data-rg188="farm">${pen('farm')}Fusion TD</button>` +
       `</div></div>` +
       `<p class="foot lk"><a href="/assistance/" target="_blank" rel="noopener">Assistance</a> · <a href="/confidentialite/" target="_blank" rel="noopener">Confidentialité</a></p>` +
-      `<p class="foot">Les Joutes · version 203 · lesjoutes.fr</p>`;
+      `<p class="foot">Les Joutes · version 208 · lesjoutes.fr</p>`;
     set.insertBefore(el, set.firstChild);
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
@@ -37120,8 +37121,10 @@ html body #defiBtn.rb189:focus-visible{outline:2px solid #e0e5e6;outline-offset:
       b.classList.remove('df-card'); b.classList.add('rb189');
       b.innerHTML = `<img class="ill" alt="" src="${ART_TROPH}"><span class="tt">Défi du jour</span><span class="rc" id="rb189R"></span><span class="go">${DF_CHEV}</span><span id="dfCardBg" hidden></span><span id="dfCardW" hidden></span>`;
     }
-    const two = document.querySelector('.hm-cta .hm-two');
-    if (two && two.nextElementSibling !== b) two.after(b);
+    // version 202 (Patrick, 02/12): the challenge lives on « Jouer », under the modes; the home keeps Jouer, Histoire and the full version
+    const ml = document.querySelector('#modes .ma-list'), lastM = ml && [...ml.querySelectorAll('.mb')].pop();
+    if (lastM) { if (lastM.nextElementSibling !== b) lastM.after(b); }
+    else { const two = document.querySelector('.hm-cta .hm-two'); if (two && two.nextElementSibling !== b) two.after(b); }
     return b;
   }
   { const base = dfCard; dfCard = function () {
@@ -37485,7 +37488,13 @@ new MutationObserver(() => { const ov = $('startOv'); if (!ov.hidden && !vcFull(
   .observe($('startOv'), { attributes: true, attributeFilter: ['data-view', 'hidden'] });
 
 // ---------------------------------------------------------------- the legendaries: with the full version, the first of each general is given
-{ const base = legHas; legHas = function (k, m) { if (!legOf(k, m)) return false; if (!vcFull()) return false; return LEG_D[k].slot === 1 || base(k, m); }; }
+{ const base = legHas;
+  // Patrick, 02/12: the legendaries a player already earned before the full version stay his (read once, at the first launch of this version)
+  let keep = null; try { keep = JSON.parse(localStorage.getItem('ddl-leg-keep') || 'null'); } catch (e) {}
+  if (!Array.isArray(keep)) { keep = []; for (const m of MAISONS) for (const k of Object.keys(LEG_D)) { try { if (legOf(k, m) && base(k, m)) keep.push(k); } catch (e) {} } try { localStorage.setItem('ddl-leg-keep', JSON.stringify(keep)); } catch (e) {} }
+  const kept = new Set(keep);
+  legHas = function (k, m) { if (!legOf(k, m)) return false; if (kept.has(k)) return true; if (!vcFull()) return false; return LEG_D[k].slot === 1 || base(k, m); };
+}
 const VC_NW = new Set();
 for (let i = 1; i < LEG_NEED.length; i++) {
   const N = LEG_NEED[i]; if (!N || VC_NW.has(N)) continue; VC_NW.add(N); const s = N.s, long = N.long, say = N.say, p = N.p, f = N.f;
@@ -37504,8 +37513,10 @@ const VC_SVG_CHEV = '<svg width="12" height="20" viewBox="0 0 12 20" fill="none"
 const VC_SVG_X = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>';
 const VC_LOCK_BG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='21' viewBox='0 0 6 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23c9d1d2' d='M1 0h4v1H1zM0 1h1v2H0zM5 1h1v2H5zM0 3h6v4H0z'/%3E%3Cpath fill='%233b4d55' d='M2 4h2v2H2z'/%3E%3C/svg%3E";
 // the showcase: one outfit at a time, in a colour each, then « Et bien d'autres »
-const VC_ROSTER = [['cerf', 'aurore', 0], ['renard', 'kitsune', 3], ['ours', 'orage', 1], ['griffon', 'temps', 2], ['ours', 'maree', 3], ['renard', 'cerisiers', 4], ['cerf', 'papillons', 5], ['griffon', 'eclipse', 4]];
-const VC_MORE = [['cerf', 'etoiles', 1.375, -123, -8], ['ours', 'givre', 1.0, -71, 0], ['renard', 'ombre', 0.85, -14, 37]];
+// Patrick, 02/12: the finest, the latest made (the Bear's and the Crow's of the last versions), as on the App Store's sixth picture
+const VC_ROSTER = [['cerf', 'aurore', 0], ['ours', 'volcan', 1], ['griffon', 'minuit', 2], ['renard', 'ornoir', 3], ['ours', 'roi', 4], ['renard', 'cerisiers', 5], ['griffon', 'temps', 6], ['ours', 'cristal', 7]].filter(([m, k]) => LEG_D['lg_' + m + '_' + k]);
+// « Et bien d'autres »: the App Store's sixth picture — a dark gradient, sparks, rows of legendaries kept in the shade
+const VC_MORE_ROWS = [['cerf', 'etoiles'], ['griffon', 'pourpre'], ['renard', 'fantome'], ['ours', 'revenant'], ['cerf', 'lac'], ['griffon', 'blanc'], ['renard', 'jade'], ['ours', 'sables'], ['cerf', 'hiver'], ['griffon', 'oracle'], ['renard', 'lanternes'], ['ours', 'aurore']];
 const VC_T = { cerf: 2.75, ours: 2.4, griffon: 2.62, renard: 2.0 }, VC_KK = 0.64, VC_FY = 192;
 const VC_GEN = { cerf: 'La Gardienne du Bois', ours: 'Le Gardien de la Tanière', griffon: 'Le Guetteur des Brumes', renard: 'Le Larron des Braises' };
 const vcK = (m, k) => 'lg_' + m + '_' + k;
@@ -37520,8 +37531,9 @@ function vcPaint(el, k, col, s) {
   const d = LEG_D[k]; if (!d || !el) return;
   const W = d.w * s, H = d.h * s;
   el.style.width = W + 'px'; el.style.height = H + 'px';
-  el.style.setProperty('--nf', d.nf); el.style.setProperty('--t', (d.nf * d.step) + 's'); el.style.setProperty('--end', (-W * d.nf) + 'px');
-  el.style.backgroundSize = `${W * d.nf}px ${H}px`;
+  // Patrick, 02/12: the outfits stand still (their still, the art's last frame), at home, in the volet, on the cards
+  const nf = Math.max(d.nf, d.still + 1);
+  el.style.backgroundSize = `${W * nf}px ${H}px`; el.style.backgroundPosition = `${-W * d.still}px 0`;
   const set = () => { const u = vcStripUrl(k, col); if (u) el.style.backgroundImage = `url(${u})`; };
   legWhen(k, set);
 }
@@ -37535,19 +37547,19 @@ body.vc-off #terStrip .tcar-t:not([data-ter="nuit"])::after,body.vc-off #gtStrip
 @keyframes vcUp{from{transform:translateY(40px);opacity:0}}@keyframes vcFade{from{opacity:0}}
 #vcOv .vc-eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--g1)}
 #vcOv h3{font:400 32px/1 var(--ft);margin:0;color:var(--ink);text-align:center;text-wrap:balance}
-#vcOv .vc-sp{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat;animation:vcSp var(--t) steps(var(--nf)) infinite}
+#vcOv .vc-sp{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat}
 @keyframes vcSp{from{background-position:0 0}to{background-position:var(--end) 0}}
 #vcOv .vc-show{position:relative;overflow:hidden;flex:none;height:280px;background:url(${VC_IMG.bg}) 50% -8px/393px 295px no-repeat #172328;image-rendering:pixelated}
 #vcOv .vc-show::after{content:"";position:absolute;inset:auto 0 0;height:96px;background:linear-gradient(rgba(14,20,24,0),rgba(14,20,24,.85));pointer-events:none}
 #vcOv .vc-sh-top{position:absolute;left:16px;right:16px;top:12px;display:flex;justify-content:space-between;align-items:center;z-index:3}
-#vcOv .vc-big{transition:opacity .3s}
+
 #vcOv .vc-arr{position:absolute;top:104px;z-index:3;width:44px;height:56px;border:0;padding:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;filter:drop-shadow(0 2px 0 rgba(8,14,18,.55))}
 #vcOv .vc-arr.l{left:2px}#vcOv .vc-arr.r{right:2px}#vcOv .vc-arr.l svg{transform:scaleX(-1)}
 #vcOv .vc-cls{width:44px;height:44px;margin:-14px -14px -14px 0;border:0;padding:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;filter:drop-shadow(0 2px 0 rgba(8,14,18,.55))}
 #vcOv .vc-sh-name{position:absolute;left:0;right:0;bottom:22px;z-index:3;text-align:center;display:grid;gap:2px}
 #vcOv .vc-dname{font:400 30px/1 var(--ft);color:var(--g3);text-shadow:0 2px 0 #0b0e1c}#vcOv .vc-dgen{font-size:13px;color:var(--mut);letter-spacing:.04em}
 #vcOv .vc-more{position:absolute;inset:0;display:grid;justify-items:center;align-content:end;padding-bottom:58px;gap:4px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:2}
-#vcOv .vc-more.on{opacity:1}#vcOv .vc-more .vc-sil{position:relative;width:1px;height:150px;display:block}#vcOv .vc-dk{filter:brightness(0) opacity(.55)}
+#vcOv .vc-more.on{opacity:1}#vcOv .vc-more{background:radial-gradient(70% 55% at 50% 42%,rgba(232,198,106,.16),transparent 70%),linear-gradient(#141d33,#0d1220 70%,#0b0f1a)}#vcOv .vc-more .vc-sil{position:absolute;inset:0;display:block;overflow:hidden}#vcOv .vc-dk{filter:brightness(.5) saturate(.55);opacity:.55}#vcOv .vc-more .vc-sil::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 45%,transparent 30%,rgba(11,15,26,.75) 100%)}#vcOv .vc-spk{position:absolute;width:2px;height:2px;background:#f3e2a6;box-shadow:0 0 4px #f3c76a}#vcOv .vc-spk.b{width:4px;height:4px;box-shadow:0 0 6px #f3c76a}#vcOv .vc-more b,#vcOv .vc-more small{position:relative;z-index:1;text-shadow:0 2px 0 #0b0e1c}
 #vcOv .vc-more b{font:400 28px/1 var(--ft);color:var(--g3)}#vcOv .vc-more small{font-size:13px;color:var(--mut)}
 #vcOv .vc-pdots{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:5px;justify-content:center;z-index:3}#vcOv .vc-pdots i{width:6px;height:6px;background:rgba(241,231,198,.25)}#vcOv .vc-pdots i.on{background:var(--g1)}#vcOv .vc-pdots i.plus{width:auto;height:auto;background:none;color:var(--mut);font:700 10px/6px var(--f);font-style:normal}
 #vcOv .vc-orn{height:14px;position:relative;background:var(--panel);flex:none}
@@ -37577,8 +37589,8 @@ function vcEl() {
   v.addEventListener('click', e => {
     const t = e.target;
     if (t.classList.contains('vc-dim') || t.closest('.vc-cls')) { try { sfx('back'); } catch (er) {} vcClose(); return; }
-    if (t.closest('.vc-arr.l')) { vcGo(-1); vcAuto(); return; }
-    if (t.closest('.vc-arr.r')) { vcGo(1); vcAuto(); return; }
+    if (t.closest('.vc-arr.l')) { vcGo(-1); return; }
+    if (t.closest('.vc-arr.r')) { vcGo(1); return; }
     if (t.closest('#vcBuy')) { vcBuy(); return; }
     if (t.closest('#vcRest')) { vcRestore(); return; }
   });
@@ -37592,7 +37604,7 @@ function vcDraw() {
   v.innerHTML = `<div class="vc-dim"></div><div class="vc-sheet">` +
     `<div class="vc-show"><div class="vc-sh-top"><span class="vc-eyebrow">Tenues légendaires</span><button class="vc-cls" type="button" aria-label="Fermer">${VC_SVG_X}</button></div>` +
     `<i class="vc-sp vc-big"></i>` +
-    `<div class="vc-more"><span class="vc-sil">${VC_MORE.map(([m, k, s, x, y]) => `<i class="vc-sp vc-dk" data-k="${vcK(m, k)}" data-s="${s}" style="left:${x}px;top:${y}px"></i>`).join('')}</span><b>Et bien d’autres</b><small>De nouvelles tenues arrivent avec le jeu</small></div>` +
+    `<div class="vc-more"><span class="vc-sil"></span><b>Et bien d’autres</b><small>De nouvelles tenues arrivent avec le jeu</small></div>` +
     `<div class="vc-pdots">${VC_ROSTER.map(() => '<i></i>').join('')}<i class="vc-plus">+</i></div>` +
     `<button class="vc-arr l" type="button" aria-label="Précédente">${VC_SVG_CHEV}</button><button class="vc-arr r" type="button" aria-label="Suivante">${VC_SVG_CHEV}</button>` +
     `<div class="vc-sh-name"><b class="vc-dname"></b><span class="vc-dgen"></span></div></div>` +
@@ -37602,16 +37614,39 @@ function vcDraw() {
     (MODE_ON('gem') ? `<article class="vc-card"><span class="vc-logo"><img src="${VC_IMG.gem}" alt="Gem TD"></span><b>Gem TD en entier</b></article>` : '') +   // Gem TD only while the mode is shown
 
     `<article class="vc-card"><span class="vc-logo"><img src="${VC_IMG.farm}" alt="Fusion TD"></span><b>Fusion TD en entier</b></article>` +
-    `<article class="vc-card"><div class="vc-mini3"><i class="vc-sp" data-k="${vcK('cerf', 'papillons')}" data-s="0.99" style="left:2px;top:-26px"></i><i class="vc-sp" data-k="${vcK('ours', 'orage')}" data-s="0.86" style="left:58px;top:-24px"></i><i class="vc-sp" data-k="${vcK('renard', 'kitsune')}" data-s="0.72" style="left:131px;top:8px"></i></div><b>Les tenues légendaires</b></article></div>` +
+    `<article class="vc-card"><div class="vc-mini3">${vcMini()}</div><b>Les tenues légendaires</b></article></div>` +
     `<div class="vc-sdots"><i class="on"></i><i></i><i></i>${MODE_ON('gem') ? '<i></i>' : ''}</div>` +
     (app
       ? `<button class="vc-cta" id="vcBuy" type="button"><span>✦</span>Tout débloquer · ${VC_PRICE}<span>✦</span></button><p class="vc-fine">Achat unique · <button type="button" id="vcRest">Restaurer mes achats</button></p>`
       : `<a class="vc-cta" id="vcApp" href="${VC_STORE}" target="_blank" rel="noopener"><span>✦</span>Dans l’appli · ${VC_PRICE}<span>✦</span></a><p class="vc-fine">La version complète s’achète dans l’appli Les Joutes, gratuite sur l’App Store. Ta progression te suit si tu lies ton appareil.</p>`) +
     `</div></div>`;
-  v.querySelectorAll('.vc-more .vc-sp, .vc-mini3 .vc-sp').forEach(el => vcPaint(el, el.dataset.k, el.closest('.vc-more') ? 0 : myCol, +el.dataset.s));
+  v.querySelectorAll('.vc-mini3 .vc-sp').forEach(el => vcPaint(el, el.dataset.k, myCol, +el.dataset.s));
+  vcMoreDraw(v);
   const sl = v.querySelector('.vc-slider'), dots = [...v.querySelectorAll('.vc-sdots i')];
   sl.addEventListener('scroll', () => { const i = Math.round(sl.scrollLeft / 224); dots.forEach((d, j) => d.classList.toggle('on', j === i)); }, { passive: true });
   vcShow();
+}
+// the rows: two of six, each general his feet on the row's floor, in a colour each; the sparks fixed (Patrick: nothing moves)
+// the card « Les tenues légendaires »: three of the finest, standing on the card's floor
+function vcMini() {
+  return [['griffon', 'minuit', 36], ['ours', 'volcan', 105], ['renard', 'ornoir', 176]].filter(([m, k]) => LEG_D[vcK(m, k)]).map(([m, kk, cx]) => {
+    const k = vcK(m, kk), d = LEG_D[k], C = CHAMP[m], s = 70 / C.H;
+    return `<i class="vc-sp" data-k="${k}" data-s="${s.toFixed(3)}" style="left:${Math.round(cx - (d.ox + C.W / 2) * s)}px;top:${Math.round(78 - (d.oy + C.H) * s)}px"></i>`;
+  }).join('');
+}
+function vcMoreDraw(v) {
+  const sil = v.querySelector('.vc-more .vc-sil'); if (!sil) return;
+  const W = v.querySelector('.vc-show').clientWidth || 390, L = VC_MORE_ROWS.filter(([m, k]) => LEG_D[vcK(m, k)]);
+  let h = '';
+  L.forEach(([m, kk], i) => {
+    const row = i < 6 ? 0 : 1, j = i % 6, k = vcK(m, kk), d = LEG_D[k], C = CHAMP[m], hh = row ? 78 : 64, s = hh / C.H;
+    const cx = (j + 0.5 + (row ? 0.5 : 0)) * W / 6 - (row ? W / 12 : 0), floor = row ? 214 : 118;
+    h += `<i class="vc-sp vc-dk" data-k="${k}" data-c="${(i * 3) % 8}" data-s="${s.toFixed(3)}" style="left:${Math.round(cx - (d.ox + C.W / 2) * s)}px;top:${Math.round(floor - (d.oy + C.H) * s)}px"></i>`;
+  });
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 26; i++) h += `<i class="vc-spk${i % 6 ? '' : ' b'}" style="left:${Math.round(rnd() * (W - 6))}px;top:${Math.round(8 + rnd() * 200)}px;opacity:${(0.35 + rnd() * 0.6).toFixed(2)}"></i>`;
+  sil.innerHTML = h;
+  sil.querySelectorAll('.vc-sp').forEach(el => vcPaint(el, el.dataset.k, +el.dataset.c, +el.dataset.s));
 }
 function vcShow() {
   const v = $('vcOv'); if (!v) return;
@@ -37627,10 +37662,10 @@ function vcShow() {
 }
 function vcGo(n) {
   const v = $('vcOv'); if (!v) return; const el = v.querySelector('.vc-big'), N = VC_ROSTER.length + 1;
-  el.style.opacity = 0; clearTimeout(VCV.ft);
-  VCV.ft = setTimeout(() => { VCV.i = (VCV.i + n + N) % N; vcShow(); el.style.opacity = 1; }, 300);
+  try { sfx('click'); } catch (e) {}
+  VCV.i = (VCV.i + n + N) % N; vcShow();      // Patrick, 02/12: no fade, the next one at once
 }
-function vcAuto() { clearInterval(VCV.tm); VCV.tm = 0; if (!champStill.matches) VCV.tm = setInterval(() => { if ($('vcOv') && !$('vcOv').hidden) vcGo(1); }, 3400); }
+function vcAuto() { clearInterval(VCV.tm); VCV.tm = 0; }      // Patrick, 02/12: the showcase does not turn by itself
 function vcOpen(from) {
   VCV.from = from || ''; VCV.i = 0;
   const v = vcEl(); vcDraw(); v.hidden = false; vcAuto();
@@ -37682,7 +37717,7 @@ window.vcTest = on => { if (on) vcGrant(true); else { VC.full = false; delete PM
 @keyframes vcRise{0%{transform:translate(0,0);opacity:0}10%{opacity:1}60%{opacity:.8}100%{transform:translate(var(--dx,4px),-62px);opacity:0}}
 #vcHome .vc-tile{width:56px;height:52px;flex:none;position:relative;z-index:2;border-right:2px solid rgba(173,145,80,.6)}
 #vcHome .vc-pop{position:absolute;left:0;top:-14px;width:58px;height:68px;overflow:hidden;pointer-events:none;z-index:3}
-#vcHome .vc-pop .vc-sp{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat;animation:vcSp var(--t) steps(var(--nf)) infinite}
+#vcHome .vc-pop .vc-sp{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat}
 #vcHome .vc-tx{position:relative;z-index:2;flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 #vcHome .vc-lbl{font:700 11px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:#d8bf78}
 #vcHome .vc-m{font:400 25px/1 var(--ft);color:#f3e2a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #0b1216}
@@ -37692,8 +37727,9 @@ window.vcTest = on => { if (on) vcGrant(true); else { VC.full = false; delete PM
 @media (prefers-reduced-motion:reduce){#vcHome .vc-emb i{animation:none;opacity:.5}#vcHome .vc-pop .vc-sp{animation:none}}
 `; document.head.appendChild(st); })();
 // the outfit at the door changes at each visit (one of the showcase's, in the player's colour)
-const VC_POP = [['ours', 'orage', 1.0, -38, -34], ['renard', 'kitsune', 0.62, -9, -2], ['cerf', 'aurore', 0.82, -21, -26], ['griffon', 'temps', 0.85, 2, -12]];
-let VC_POPI = 0; try { VC_POPI = ((+localStorage.getItem('ddl-vc-pop') || 0) + 1) % VC_POP.length; localStorage.setItem('ddl-vc-pop', String(VC_POPI)); } catch (e) {}
+// Patrick, 02/12: still, one legendary at each launch (the showcase's, in turn: the first launch shows the first)
+const VC_POP = VC_ROSTER;
+let VC_POPI = 0; try { const v = localStorage.getItem('ddl-vc-pop'); VC_POPI = v == null ? 0 : ((+v || 0) + 1) % VC_POP.length; localStorage.setItem('ddl-vc-pop', String(VC_POPI)); } catch (e) {}
 function vcHome() {
   const d = $('defiBtn'); if (!d || !d.parentNode) return;
   let b = $('vcHome');
@@ -37701,19 +37737,23 @@ function vcHome() {
   if (!b) {
     b = document.createElement('button'); b.type = 'button'; b.id = 'vcHome'; b.setAttribute('aria-label', 'Version complète : débloque tout le jeu');
     let h = ''; for (let i = 0; i < 60; i++) { const x = Math.pow(Math.random(), 1.6) * 100, du = 2.2 + Math.random() * 2.6, dl = -Math.random() * 5, dx = (Math.random() * 16 - 8).toFixed(1), c = ['#f3c76a', '#e39a4a', '#f3e2a6', '#d8bf78'][i % 4]; h += `<i class="${i % 5 ? '' : 'b'}" style="left:${x.toFixed(1)}%;--d:${du.toFixed(2)}s;--dl:${dl.toFixed(2)}s;--dx:${dx}px;--c:${c}"></i>`; }
-    const [m, k, s, x, y] = VC_POP[VC_POPI];
+    const [m, kk, col] = VC_POP[VC_POPI], k = vcK(m, kk), d = LEG_D[k], C = CHAMP[m];
+    // the general a little taller than the tile, his feet on its floor, his head above the block
+    const s = 60 / C.H, x = Math.round(29 - (d.ox + C.W / 2) * s), y = Math.round(66 - (d.oy + C.H) * s);
     b.innerHTML = `<span class="vc-emb">${h}</span><span class="vc-tile"></span><span class="vc-pop"><i class="vc-sp" style="left:${x}px;top:${y}px"></i></span><span class="vc-tx"><span class="vc-lbl">Version complète</span><span class="vc-m">Débloque tout le jeu</span></span><span class="vc-chev">${VC_SVG_CHEV}</span>`;
-    vcPaint(b.querySelector('.vc-pop .vc-sp'), vcK(m, k), myCol, s);
+    vcPaint(b.querySelector('.vc-pop .vc-sp'), k, myCol, s);
     b.addEventListener('click', () => { try { audioInit(); } catch (e) {} try { sfx('click'); } catch (e) {} vcOpen('home'); });
   }
-  // below the last of the home's cards (the défi, the story)
-  const P = d.parentNode, cards = [d, $('histBtn')].filter(x => x && x.parentNode === P);
-  const lastC = cards.sort((a, c) => (a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1)[cards.length - 1];
-  if (lastC.nextSibling !== b) P.insertBefore(b, lastC.nextSibling);
-  b.hidden = !!d.hidden;
+  // under the story's card (or under « Jouer »)
+  const h = $('histBtn'), two = document.querySelector('.hm-cta .hm-two'), at = (h && h.parentNode) ? h : two; if (!at) return;
+  if (at.nextElementSibling !== b) at.after(b);
+  b.hidden = !!(h ? h.hidden : d.hidden);
 }
 { const base = showPanel; showPanel = function (p) { const r = base.apply(this, arguments); if (p === 'home') { try { vcHome(); } catch (e) {} } return r; }; }
 setTimeout(() => { try { vcHome(); } catch (e) {} }, 0);
+// the challenge on « Jouer »: its back arrow comes back to « Jouer »
+{ const base = dfOpen; dfOpen = function (from) { if ((from || 'home') === 'home') { const m = $('modes'); if (m && !m.hidden && m.offsetParent) from = 'modes'; } return base.call(this, from); }; }
+$('dfBack').addEventListener('click', e => { if (DFX.from !== 'modes') return; e.stopImmediatePropagation(); sfx('back'); showPanel('modes'); }, true);
 /* ================================================================ /version 202 */
 /* ================================================================ version 203 · les priorités de l'audit (Patrick, 04/12)
    1. Le guide ne demande plus un Rat impossible : à l'étape « Ouvre Envoyer, puis touche le Rat », un Rat d'essai est ouvert pour toi seul
