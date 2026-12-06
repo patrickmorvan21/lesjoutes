@@ -36859,7 +36859,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
         `<button type="button" class="hp" data-rg188="farm">${pen('farm')}Fusion TD</button>` +
       `</div></div>` +
       `<p class="foot lk"><a href="/assistance/" target="_blank" rel="noopener">Assistance</a> · <a href="/confidentialite/" target="_blank" rel="noopener">Confidentialité</a></p>` +
-      `<p class="foot">Les Joutes · version 208 · lesjoutes.fr</p>`;
+      `<p class="foot">Les Joutes · version 211 · lesjoutes.fr</p>`;
     set.insertBefore(el, set.firstChild);
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
@@ -37749,8 +37749,8 @@ window.vcTest = on => { if (on) vcGrant(true); else { VC.full = false; delete PM
 #vcHome .vc-emb i{position:absolute;bottom:-4px;width:2px;height:2px;background:var(--c,#f3c76a);box-shadow:0 0 4px var(--c,#f3c76a);opacity:0;animation:vcRise var(--d,3s) linear infinite;animation-delay:var(--dl,0s)}
 #vcHome .vc-emb i.b{width:3px;height:3px}
 @keyframes vcRise{0%{transform:translate(0,0);opacity:0}10%{opacity:1}60%{opacity:.8}100%{transform:translate(var(--dx,4px),-62px);opacity:0}}
-#vcHome .vc-tile{width:56px;height:52px;flex:none;position:relative;z-index:2;border-right:2px solid rgba(173,145,80,.6)}
-#vcHome .vc-pop{position:absolute;left:0;top:-14px;width:58px;height:68px;overflow:hidden;pointer-events:none;z-index:3}
+#vcHome .vc-tile{width:56px;height:52px;flex:none;position:relative;z-index:2}
+#vcHome .vc-pop{position:absolute;left:0;top:-18px;width:58px;height:72px;overflow:hidden;pointer-events:none;z-index:3}
 #vcHome .vc-pop .vc-sp{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat}
 #vcHome .vc-tx{position:relative;z-index:2;flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 #vcHome .vc-lbl{font:700 11px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:#d8bf78}
@@ -37773,7 +37773,7 @@ function vcHome() {
     let h = ''; for (let i = 0; i < 60; i++) { const x = Math.pow(Math.random(), 1.6) * 100, du = 2.2 + Math.random() * 2.6, dl = -Math.random() * 5, dx = (Math.random() * 16 - 8).toFixed(1), c = ['#f3c76a', '#e39a4a', '#f3e2a6', '#d8bf78'][i % 4]; h += `<i class="${i % 5 ? '' : 'b'}" style="left:${x.toFixed(1)}%;--d:${du.toFixed(2)}s;--dl:${dl.toFixed(2)}s;--dx:${dx}px;--c:${c}"></i>`; }
     const [m, kk, col] = VC_POP[VC_POPI], k = vcK(m, kk), d = LEG_D[k], C = CHAMP[m];
     // the general a little taller than the tile, his feet on its floor, his head above the block
-    const s = 60 / C.H, x = Math.round(29 - (d.ox + C.W / 2) * s), y = Math.round(66 - (d.oy + C.H) * s);
+    const s = 76 / C.H, x = Math.round(29 - (d.ox + C.W / 2) * s), y = Math.round(76 - (d.oy + C.H) * s);   // Patrick 06/12 : un peu plus gros, descendu, les pieds coupés par le bas du bloc
     b.innerHTML = `<span class="vc-emb">${h}</span><span class="vc-tile"></span><span class="vc-pop"><i class="vc-sp" style="left:${x}px;top:${y}px"></i></span><span class="vc-tx"><span class="vc-lbl">Version complète</span><span class="vc-m">Débloque tout le jeu</span></span><span class="vc-chev">${VC_SVG_CHEV}</span>`;
     vcPaint(b.querySelector('.vc-pop .vc-sp'), k, myCol, s);
     b.addEventListener('click', () => { try { audioInit(); } catch (e) {} try { sfx('click'); } catch (e) {} vcOpen('home'); });
