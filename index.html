@@ -13658,8 +13658,42 @@ function doorsLayout(anim) {
   }
   if (!anim) { void st.offsetWidth; st.classList.remove('nt'); }
 }
+// version 209 (Patrick, 06/12 : « Il faut adapter le contenu de l'aura dans Fusion TD car l'effet n'est pas le même que Line Towers… sur la table
+// quand on choisit sa maison ») : the doors say each House's aura and power as the mode of the table plays them (Gem TD, Fusion TD each its own)
+const DZ_EMB_MODE = {
+  gem: {
+    cerf: { aura: 'Les créatures ralentissent près d’elle' },
+    ours: { aura: 'Les gemmes voisines frappent plus fort les grosses créatures' },
+    griffon: { aura: 'Les gemmes voisines tirent plus loin' },
+    renard: { aura: '+1 or par créature abattue près d’elle' },
+  },
+  farm: {
+    cerf: { jeu: 'Le contrôle', aura: 'Les créatures ralentissent près de lui, les monstres voisins portent plus loin', pn: 'Brame', pd: 'Fige les créatures autour pendant 3 s', cd: 24 },
+    ours: { jeu: 'La force', aura: 'Les monstres voisins frappent plus fort les grosses créatures', pn: 'Coup de patte', pd: 'Assomme la plus grosse créature à portée', cd: 20 },
+    griffon: { jeu: 'Le vent', aura: 'Les monstres voisins frappent 40 % plus vite', pn: 'Piqué', pd: 'Achève la créature la plus avancée près de lui si elle a perdu la moitié de ses PV ; sinon lui en retire la moitié (un boss : 10 %)', cd: 14 },
+    renard: { jeu: 'La ruse', aura: 'Les créatures près de lui prennent 15 % de dégâts en plus et rapportent 50 % d’or en plus', pn: 'Ruse', pd: 'Fait faire demi-tour aux créatures autour, même celles qui volent', cd: 22 },
+  },
+};
+function dzModeTxt() {
+  let pm = 'lt';
+  try { pm = NET.mode !== 'solo' ? (NET.pm || 'lt') : (typeof PLAYMODE === 'string' ? PLAYMODE : 'lt'); } catch (e) {}
+  if (DZ.txtMode === pm) return; DZ.txtMode = pm;
+  const T = DZ_EMB_MODE[pm] || {};
+  $('dzTxts').innerHTML = MAISONS.map(m => {
+    const E = Object.assign({}, EMB[m], T[m] || {});
+    return `<div class="dz-txt" data-m="${m}"><div><span class="cp">Aura</span><span class="tx">${esc(E.aura)}</span></div>` +
+      `<div><span class="cp"><b>${esc(E.pn)}</b> · recharge ${E.cd} s</span><span class="tx">${esc(E.pd)}</span></div></div>`;
+  }).join('');
+  for (const m of MAISONS) {
+    const el = DZ.doors[m]; if (!el) continue;
+    const jeu = (T[m] && T[m].jeu) || EMB[m].jeu, vk = el.querySelector('.vk'), cp = el.querySelector('.tt .cp');
+    if (vk) vk.textContent = jeu; if (cp) cp.textContent = jeu;
+    el.setAttribute('aria-label', EMB[m].n + ' : ' + jeu.toLowerCase());
+  }
+}
 function renderDoors(anim) {
   buildDoors();
+  dzModeTxt();
   if (!DZ.fonts && document.fonts && document.fonts.load) { DZ.fonts = true; document.fonts.load('24px "Jersey 10"').then(() => { if (!$('doors').hidden) doorsLayout(false); }).catch(() => {}); }
   if (!EMB[myMaison] || !CHAMP[myMaison]) myMaison = 'cerf';
   const changed = DZ.open !== myMaison;
