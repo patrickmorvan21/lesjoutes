@@ -26681,7 +26681,7 @@ function lierFirst(n) {
   if (!WEB || !DEV.standalone || !srvOK()) return;
   if (psGet('ddl-lier-vu') === '1' || psGet('ddl-prof-take') === '1' || psGames(psSnap()) > 0 || psGet('ddl-best')) return;
   const ov = $('startOv'), acc = $('accOv');
-  if (!ov || ov.hidden || (ov.dataset.view || 'home') !== 'home' || (acc && !acc.hidden) || (typeof G !== 'undefined' && G && G.running && !G.quiet)) { if (n < 40) setTimeout(() => lierFirst(n + 1), 2000); return; }
+  if (!ov || ov.hidden || document.getElementById('pzOv') || (ov.dataset.view || 'home') !== 'home' || (acc && !acc.hidden) || (typeof G !== 'undefined' && G && G.running && !G.quiet)) { if (n < 40) setTimeout(() => lierFirst(n + 1), 2000); return; }
   psPut('ddl-lier-vu', '1');
   accOpen(); ACC.link = 'enter'; ACC.lead = true; accDraw();
 }
@@ -38188,6 +38188,7 @@ body:not(.v205b) .hm-cta #histBtn .pic{height:150px!important;top:4px!important}
       try { localStorage.setItem('ddl-nick-ok', '1'); } catch (e) {}
       try { profHomeSync(); } catch (e) {}
       try { const p = document.getElementById('pfNick'); if (p) p.textContent = nick; } catch (e) {}
+      try { accDraw(); } catch (e) {}
       try { inp.blur(); } catch (e) {}
       v.classList.add('out'); setTimeout(() => { try { v.remove(); } catch (e) {} }, 400);
     };
