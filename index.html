@@ -3991,7 +3991,7 @@ function hostOnPeers(ch) {
     const seat = NET.peerSeat.get(p.peer); if (seat === undefined) continue;
     NET.peerSeat.delete(p.peer); changed = true;
     if (NET.phase === 'lobby') NET.seats[seat] = null;
-    else if (G && G.b[seat]) { G.b[seat].bot = true; if (NET.seats[seat]) NET.seats[seat].bot = true; toast(`${G.b[seat].name} ${p.reason === 'timeout' ? 'ne répond plus' : 'est parti'}, un bot prend le relais`, 'gold'); }
+    else if (G && G.b[seat]) { G.b[seat].bot = true; if (NET.seats[seat]) NET.seats[seat].bot = true; toast(p.reason === 'away' ? `${G.b[seat].name} a quitté l’appli un instant : un bot tient sa place jusqu’à son retour` : `${G.b[seat].name} ${p.reason === 'timeout' ? 'ne répond plus' : 'est parti'}, un bot prend le relais`, 'gold'); }
   }
   if (changed) { renderLobby(); hostPresence(); }
 }
@@ -4000,10 +4000,16 @@ function clientOnPeers(ch) {
   const host = ch.peers.find(p => !p.sameTab && p.presence && p.presence.role === 'host');
   if (!host) {
     const gone = NET.hostPeer ? ch.left.find(p => p.peer === NET.hostPeer) : null;
-    if (gone && gone.reason === 'timeout') { if (!NET.hostAwayAt) { NET.hostAwayAt = performance.now(); if (!(G && G.net)) renderLobby(); } }
+    if (gone && (gone.reason === 'timeout' || gone.reason === 'away')) {
+      if (gone.reason === 'away') NET.hostAwayLong = true;
+      if (!NET.hostAwayAt) { NET.hostAwayAt = performance.now(); if (!(G && G.net)) renderLobby(); }
+    }
     else if (gone) hostGone();
     return;
   }
+  if (host.away && !NET.hostAwayLong) NET.hostAwayLong = true;
+  if (!host.away && (NET.hostAwayLong || NET.hostAwayAt) && NET.hostSaidAway) { NET.hostSaidAway = false; toast('La partie reprend', 'gold'); cache.lostWarned = false; }
+  if (!host.away) NET.hostAwayLong = false;
   NET.hostAwayAt = 0;
   NET.hostPeer = host.peer;
   const pr = host.presence;
@@ -4022,9 +4028,10 @@ function clientOnPeers(ch) {
   }
 }
 function hostGone() {
+  const late = !!NET.hostAwayAt;
   leaveRoom();
   showOv('endOv', false); showOv('menuOv', false); demo(); showOv('startOv', true); showPanel('home');
-  toast("L'hôte a quitté la partie", 'bad');
+  toast(late ? "L'hôte n'est pas revenu, la partie est finie" : "L'hôte a quitté la partie", 'bad');
 }
 function startClientGame() {
   const seats = [];
@@ -4083,7 +4090,7 @@ function leaveRoom() {
   if (NET.game) { NET.game.leave().catch(() => {}); NET.game = null; }
   if (NET.lobby && NET.mode === 'host') { NET.lobby.presence({ g: null }).catch(() => {}); NET.lobbyKey = ''; }
   if (WEB && NET.mode === 'client') setHash('');
-  NET.mode = 'solo'; NET.phase = 'idle'; NET.hostPeer = null; NET.hostAwayAt = 0; NET.code = ''; NET.inputs = [];
+  NET.mode = 'solo'; NET.phase = 'idle'; NET.hostPeer = null; NET.hostAwayAt = 0; NET.hostAwayLong = false; NET.hostSaidAway = false; NET.code = ''; NET.inputs = [];
   keepAwake(false);
 }
 function hostLaunch() {
@@ -9790,7 +9797,7 @@ const CODE_A = 'abcdefghjkmnpqrstuvwxyz23456789';
 const brokerOf = code => Math.max(0, CODE_A.indexOf(String(code)[0])) % BROKERS.length;
 function makeCode(bi) { let c; do { c = ''; for (let i = 0; i < 4; i++) c += CODE_A[(Math.random() * CODE_A.length) | 0]; } while (brokerOf(c) !== bi); return c; }
 const rid = n => { let x = ''; while (x.length < n) x += Math.random().toString(36).slice(2); return x.slice(0, n); };
-const MQ = { peer: rid(10), links: [], rooms: new Set(), hiddenAt: 0, w: null, lastTick: 0, downToast: false };
+const MQ = { peer: rid(10), links: [], rooms: new Set(), hiddenAt: 0, w: null, lastTick: 0, downToast: false, away: false, kickAt: 0 };
 const TOPIC = 'la-grande-joute/v1/';
 // The MQTT client runs in a worker. A hidden tab throttles the page's own timers to once a second (then
 // once a minute), which would choke the game for everyone; a worker keeps the sockets and a 4 Hz clock
@@ -9854,7 +9861,9 @@ function workerClient(bi, url, opts) {
 function workerTick() {
   const now = Date.now();
   if (now - MQ.lastTick >= 1000) {
+    const frozen = MQ.lastTick && now - MQ.lastTick > 5000;
     MQ.lastTick = now;
+    if (frozen) mqBack(now);
     MQ.rooms.forEach(r => r._tick(now));
     if (!MQ.downToast && NET.mode !== 'solo' && MQ.links.some(x => x && x.downAt && now - x.downAt > 2500)) { MQ.downToast = true; toast('Connexion perdue, reconnexion…', 'bad'); }
   }
@@ -9911,7 +9920,7 @@ function mqRoom(L, name, ttl) {
   // coalesce changes per frame; a hidden tab's timers are slow, so there we deliver right away
   const fire = () => { if (sched || !open) return; if (document.hidden) { sched = -1; queueMicrotask(run); } else sched = setTimeout(run, 16); };
   const send = o => { if (c.connected) { try { c.publish(mineT, JSON.stringify(o)); } catch (e) {} } };
-  const pubNow = () => { clearTimeout(pubT); pubT = 0; if (!open) return; lastPub = Date.now(); send({ p: mine }); };
+  const pubNow = () => { clearTimeout(pubT); pubT = 0; if (!open) return; lastPub = Date.now(); send(MQ.away ? { p: mine, a: 1 } : { p: mine }); };
   const pubSoon = () => { if (pubT) return; if (document.hidden) { pubNow(); return; } pubT = setTimeout(pubNow, Math.max(0, 40 - (Date.now() - lastPub))); };
   const drop = (peer, reason) => {
     const o = others.get(peer); if (!o) return;
@@ -9929,25 +9938,26 @@ function mqRoom(L, name, ttl) {
       if (m.q) { if (live) pubSoon(); return; } // a newcomer asks who is here
       const pr = m.p;
       if (!pr || typeof pr !== 'object' || Array.isArray(pr)) return;
-      const now = Date.now(), o = others.get(peer);
+      const now = Date.now(), o = others.get(peer), away = !!m.a;
       if (!o) {
-        const n = { raw, seen: now, obj: mk(peer, Object.freeze(pr), now) };
+        const n = { raw, seen: now, away, obj: mk(peer, Object.freeze(pr), now, { away }) };
         others.set(peer, n); list = null; joined.push(n.obj); fire();
         if (live) pubSoon(); // answer at once so the newcomer sees us without waiting for a heartbeat
         return;
       }
-      o.seen = now;
+      o.seen = now; o.away = away;
       if (o.raw === raw) return;
-      o.raw = raw; o.obj = mk(peer, Object.freeze(pr), now); list = null; updated.push(o.obj); fire();
+      o.raw = raw; o.obj = mk(peer, Object.freeze(pr), now, { away }); list = null; updated.push(o.obj); fire();
     },
     _online() { if (!open) return; send({ q: 1 }); if (live) pubNow(); room._grace(); },
     _tick(now) {
       if (!open || !c.connected) return; // while we are offline nobody is judged
       if (live && now - lastPub > 2000) pubNow();
-      others.forEach((o, peer) => { if (now - o.seen > ttl) drop(peer, 'timeout'); });
+      others.forEach((o, peer) => { if (now - o.seen > ttl) drop(peer, o.away ? 'away' : 'timeout'); });
     },
     _grace() { const now = Date.now(); others.forEach(o => { o.seen = Math.max(o.seen, now); }); },
     _bye() { if (open && live) send({ bye: 1 }); },
+    _say() { if (open && live) pubNow(); },
     presence(patch) {
       if (!open) return Promise.resolve();
       if (!patch || typeof patch !== 'object') return Promise.reject({ code: 'invalid_argument', message: 'patch' });
@@ -10005,16 +10015,40 @@ function gamesState(st) {
   if (st === 'wait') $('games').innerHTML = '<div class="empty">Connexion au serveur de jeu…</div>';
   else if (st === 'fail') $('games').innerHTML = '<div class="empty">Serveur de jeu injoignable.<button type="button" class="link" id="netRetry">Réessayer</button></div>';
 }
+/* version 224 (Patrick, 13/12 : en ligne avec une amie, il passe un moment dans une autre appli pour prendre des notes ; au retour
+   « la connexion a été perdue et ça a mis fin à la partie »). L'iPhone gèle l'appli en arrière-plan et coupe sa liaison au relais : les
+   autres ne l'entendent plus. Côté invité, l'hôte muet était lâché au bout de 15 s + 60 s (« L'hôte a quitté la partie ») ; côté hôte,
+   la page dégelée pouvait juger les autres absents avant de s'apercevoir qu'elle avait dormi. Maintenant :
+   - en partant, la page dit « je m'absente » (a: 1) ; les autres savent que c'est une absence, pas un départ, et l'attendent 5 min ;
+   - au retour (page visible, appli rouverte, ou simplement la première seconde après un gel), personne n'est jugé, la liaison est refaite
+     tout de suite et la page redit où elle en est : l'hôte renvoie la partie, l'invité retrouve sa place (le bot la lui rend). */
+function mqHide() {
+  if (MQ.hiddenAt) return;
+  MQ.hiddenAt = Date.now(); MQ.away = true;
+  MQ.rooms.forEach(r => r._say());
+}
+function mqBack(now) {
+  now = now || Date.now();
+  MQ.rooms.forEach(r => r._grace());
+  // after a long sleep the socket may be dead without knowing it: reconnect now instead of waiting for the keepalive
+  if (now - MQ.kickAt < 3000) return;
+  MQ.kickAt = now;
+  MQ.links.forEach(L => { if (!L) return; if (L.client.connected) L.client.kick(); else L.client.reconnect(); });
+}
+function mqShow() {
+  const away = MQ.hiddenAt ? Date.now() - MQ.hiddenAt : 0; MQ.hiddenAt = 0; MQ.away = false;
+  MQ.rooms.forEach(r => r._grace());
+  if (typeof NET !== 'undefined' && NET.mode === 'client' && NET.lastSnapAt) NET.lastSnapAt = performance.now();   // our own absence is not the host's
+  if (away > 5000) mqBack();
+  else MQ.rooms.forEach(r => r._online());
+}
 if (WEB) {
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { MQ.hiddenAt = Date.now(); return; }
-    const away = MQ.hiddenAt ? Date.now() - MQ.hiddenAt : 0; MQ.hiddenAt = 0;
-    MQ.rooms.forEach(r => r._grace());
-    // after a long sleep the socket may be dead without knowing it: reconnect now instead of waiting for the keepalive
-    if (away > 5000) MQ.links.forEach(L => { if (L && L.client.connected) L.client.kick(); });
-    else MQ.rooms.forEach(r => r._online());
-  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) mqHide(); else mqShow(); });
   window.addEventListener('pagehide', () => MQ.rooms.forEach(r => r._bye()));
+  try {
+    const CA = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (CA && CA.addListener) { CA.addListener('pause', mqHide); CA.addListener('resume', () => { if (MQ.hiddenAt) mqShow(); else mqBack(); }); }
+  } catch (e) {}
 }
 
 /* =============== invitations (web build) =============== */
@@ -17117,8 +17151,12 @@ function advance(now) {
     NET.snapAcc += rdt;
     if (NET.snapAcc >= 0.12) { NET.snapAcc = 0; hostPresence(); }
   }
-  if (NET.mode === 'client' && live && NET.lastSnapAt && performance.now() - NET.lastSnapAt > 6000 && !cache.lostWarned) { cache.lostWarned = true; toast('Connexion à l\'hôte perdue…', 'bad'); }
-  if (NET.mode === 'client' && NET.hostAwayAt && performance.now() - NET.hostAwayAt > 60000) hostGone();
+  if (NET.mode === 'client' && live && NET.lastSnapAt && performance.now() - NET.lastSnapAt > 6000 && !cache.lostWarned && !document.hidden) {
+    cache.lostWarned = true;
+    if (NET.hostAwayLong) { NET.hostSaidAway = true; const h = NET.seats.find(x => x && x.peer === 'host'); toast(`${h ? h.name : 'L’hôte'} a quitté l’appli un instant : la partie reprend à son retour`, 'gold'); }
+    else toast('Connexion à l\'hôte perdue…', 'bad');
+  }
+  if (NET.mode === 'client' && NET.hostAwayAt && !document.hidden && performance.now() - NET.hostAwayAt > (NET.hostAwayLong ? 300000 : 120000)) hostGone();
   return Math.min(rdt, 0.05);
 }
 const SO = $('startOv');   // opaque in every one of its screens: nothing to draw under it
