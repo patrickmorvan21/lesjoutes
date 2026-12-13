@@ -7978,7 +7978,7 @@ function drawCreepArt(x, b, cr, sb) {
   if (cr.kind === 'shaman') { const ph = (((G.t + (cr.id % 1296) * 0.37) % 1.6) + 1.6) % 1.6; if (ph < 0.4) circlePx(ax, ay - 3, 4 + ph * 22, '#8fb07a', .55); }
   bxDrawPulse(cr, ax, ay);
   const fr = jtDancing(cr) ? fmod(G.t * 9, JT_STEP[cr.kind] ? 4 : 2) : typeof PKB !== 'undefined' && PKB.art[cr.kind] ? fmod((cr.prog || 0) * 7, 6) : JT_STEP[cr.kind] ? fmod((cr.prog || 0) * JT_STEP[cr.kind], 4) : fmod((cr.prog || 0) * (cr.kind === 'swarm' ? 9 : cr.kind === 'slime' || cr.kind === 'mini' ? 3.5 : 5), 2), flash = G.t - (cr.hitT ?? -9) < 0.07;
-  const fly = cr.fly ? -12 + (Math.sin(G.t * 9 + cr.id) > 0 ? -1 : 0) : cr.hop ? -Math.round(cr.hop * 9) : BX[cr.kind] && BX[cr.kind].hop ? -bxLift(cr) : jtDancing(cr) ? -jtDanceHop(cr) : cr.kind === 'follet' ? -3 + (Math.sin(G.t * 4 + cr.id) > 0 ? -1 : 0) : 0;
+  const fly = cr.fly ? pkFlyLift(cr) + (Math.sin(G.t * 9 + cr.id) > 0 ? -1 : 0) : cr.hop ? -Math.round(cr.hop * 9) : BX[cr.kind] && BX[cr.kind].hop ? -bxLift(cr) : jtDancing(cr) ? -jtDanceHop(cr) : cr.kind === 'follet' ? -3 + (Math.sin(G.t * 4 + cr.id) > 0 ? -1 : 0) : 0;
   if (cr.kind === 'spirit') x.globalAlpha = 0.8;
   if (cr.kind === 'follet') x.globalAlpha = jtAlpha(cr);
   else x.globalAlpha = bxAlpha(b, cr) * (cr.kind === 'spirit' ? 0.8 : 1);
@@ -19195,6 +19195,8 @@ function pkFootRows(rows, flip, w) {
   const m = (a + c) / 2 - (w - 1) / 2; return { b, fx: flip ? -m : m, fw: c - a + 1 };
 }
 const PK_SH = {};
+// a flying boss hovers just over its shadow (12 pixels up looked like a bug)
+function pkFlyLift(cr) { return typeof PKB !== 'undefined' && PKB.art[cr.kind] ? -6 : -12; }
 function pkShadowOf(cr) {
   const dir = cr._d || 'down', key = cr.kind + dir;
   if (PK_SH[key]) return PK_SH[key];
@@ -33177,7 +33179,7 @@ const hsArtH = kind => { const d = BEASTS[(typeof BEAST_OF !== 'undefined' && BE
 { const base = bxDrawPulse; bxDrawPulse = function (cr, ax, ay) {
   const X = BX[cr.kind];
   if (!X || !X.heal) return base.apply(this, arguments);
-  const e = X.heal[2], p = (((G.t + (cr.id % 1296) * 0.37) % e) + e) % e, h = hsArtH(cr.kind), fy = cr.fly ? -12 : 0, cx = Math.round(ax), top = Math.round(ay) - h + fy;
+  const e = X.heal[2], p = (((G.t + (cr.id % 1296) * 0.37) % e) + e) % e, h = hsArtH(cr.kind), fy = cr.fly ? (typeof pkFlyLift === 'function' ? pkFlyLift(cr) : -12) : 0, cx = Math.round(ax), top = Math.round(ay) - h + fy;
   if (p < 0.3) {                                                               // the cast: a star over the head
     const sx = cx + 4, sy = top - 2, c = p < 0.15 ? '#fff6c0' : '#d8f8a8';
     P.px(sx, sy, c); P.px(sx - 1, sy, c); P.px(sx + 1, sy, c); P.px(sx, sy - 1, c); P.px(sx, sy + 1, c);
@@ -33193,7 +33195,7 @@ const hsArtH = kind => { const d = BEASTS[(typeof BEAST_OF !== 'undefined' && BE
   base.apply(this, arguments);
   const d = cr.healT === undefined ? -1 : G.t - cr.healT;
   if (d < 0 || d > 0.8 || cr.dead) return;
-  const h = hsArtH(cr.kind), cx = Math.round(AX0 + cr.x * CS), top = Math.round(AY0 + cr.y * CS + 5) - h + (cr.fly ? -12 : 0);
+  const h = hsArtH(cr.kind), cx = Math.round(AX0 + cr.x * CS), top = Math.round(AY0 + cr.y * CS + 5) - h + (cr.fly ? (typeof pkFlyLift === 'function' ? pkFlyLift(cr) : -12) : 0);
   // two sparks, a « + » each, rising and going out
   for (let i = 0; i < 2; i++) {
     const q = d / 0.8, sx = cx + (i ? 4 : -4), sy = Math.round(top - 1 - q * 8 - i * 2), c = q < 0.5 ? (i ? '#fff2b4' : '#b8f088') : '#8fb07a';
