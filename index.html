@@ -38266,28 +38266,76 @@ body:not(.v205b) .hm-cta #histBtn .pic{height:150px!important;top:4px!important}
   const ct0 = coinTarget;
   coinTarget = function () { const now = performance.now(); if (!ct || now - ctT > 500) { ct = ct0(); ctT = now; } return ct; };
   window.addEventListener('resize', () => { hb = -1; ct = null; });
-  // the board's resolution: 3 device pixels per point is a lot of pixels to fill 60 times a second on a modest phone
-  const CAPS = [3, 2, 1.5];
-  try { const v = +localStorage.getItem('lj-dpr'); if (CAPS.includes(v)) window.LJ_DPR_CAP = v; } catch (e) {}
-  let n = 0, t0 = 0, last = 0, slow = 0;
+  // the board's resolution: 3 device pixels per point is a lot of pixels to fill 60 times a second on a modest phone.
+  // v223 bis: Android starts at 2; a screen at 2,x steps down too (it was stuck); last step « demi » = 1,5 and the lanes drawn
+  // one frame in two (the game itself still moves every frame); back up one step after 12 s very smooth, unless it went down in this session.
+  const CAPS = [3, 2, 1.5], KEY = 'lj-dpr', android = /Android/i.test(navigator.userAgent || '');
+  { let st = null; try { st = localStorage.getItem(KEY); } catch (e) {}
+    if (st === 'demi') { window.LJ_DPR_CAP = 1.5; window.LJ_HALF = true; }
+    else if (st && CAPS.includes(+st)) window.LJ_DPR_CAP = +st;
+    else if (android) window.LJ_DPR_CAP = 2; }
+  const dev = () => window.devicePixelRatio || 1, px = i => Math.min(dev(), CAPS[Math.min(i, 2)]);
+  const level = () => window.LJ_HALF ? 3 : CAPS.indexOf(window.LJ_DPR_CAP || 3) < 0 ? 0 : CAPS.indexOf(window.LJ_DPR_CAP || 3);
+  const setLevel = i => {
+    window.LJ_HALF = i >= 3; window.LJ_DPR_CAP = CAPS[Math.min(i, 2)];
+    try { localStorage.setItem(KEY, i >= 3 ? 'demi' : String(CAPS[i])); } catch (e) {}
+    layout();
+  };
+  let n = 0, t0 = 0, last = 0, slow = 0, fast = 0, lowered = false;
   const watch = now => {
     requestAnimationFrame(watch);
-    const live = G && G.running && !G.ended && !G.paused && !document.hidden && !(GEMX && GEMX.open) && !(typeof FARMX !== 'undefined' && FARMX.open);
+    const live = G && G.running && !G.ended && !G.paused && !G.entr && !document.hidden && !(GEMX && GEMX.open) && !(typeof FARMX !== 'undefined' && FARMX.open);
     if (!live || now - last > 500) { n = 0; t0 = now; last = now; return; }
     last = now; n++;
     if (now - t0 < 4000) return;
     const fps = n * 1000 / (now - t0); n = 0; t0 = now;
-    const cap = window.LJ_DPR_CAP || 3, dpr = window.devicePixelRatio || 1, i = CAPS.indexOf(cap);
-    slow = fps < 28 ? slow + 1 : 0;
-    if (slow >= 2 && dpr > 1.5 && i < CAPS.length - 1 && Math.min(cap, dpr) > CAPS[i + 1]) {
-      slow = 0;
-      window.LJ_DPR_CAP = CAPS[i + 1];
-      try { localStorage.setItem('lj-dpr', String(CAPS[i + 1])); } catch (e) {}
-      layout();
+    const i = level();
+    slow = fps < 28 ? slow + 1 : 0; fast = fps > 55 ? fast + 1 : 0;
+    if (slow >= 2) {
+      slow = 0; let j = i + 1; while (j < 3 && px(j) >= px(i)) j++;   // skip the steps that would change nothing on this screen
+      if (j <= 3) { lowered = true; setLevel(j); }
+    } else if (fast >= 3 && !lowered && i > 0) {
+      fast = 0; let j = i - 1; while (j > 0 && px(j) <= px(i) && j < 3 && i < 3) j--;
+      if (i === 3 || px(j) > px(i)) setLevel(j);
     }
   };
   requestAnimationFrame(watch);
+  window.joutesQualite = v => {
+    if (v === 'demi') { lowered = true; setLevel(3); } else if (CAPS.includes(v)) { lowered = true; setLevel(CAPS.indexOf(v)); }
+    return { niveau: ['3', '2', '1,5', '1,5 + une image sur deux'][level()], ecran: dev(), dessin: DPR, canevas: cv.width + '×' + cv.height };
+  };
 }
+
+/* ================================================================ version 223 bis (13/12) · fluidité Android, ce qui restait après la v223
+   1. Le petit sursaut de la bourse et du blason (bumpEl) forçait un recalcul de toute la page à chaque pièce d'or :
+      en fin de partie, des dizaines de fois par seconde. Il est relancé au plus toutes les 120 ms.
+   2. La bulle du fou mesurait le bas de l'écran à chaque image tant qu'elle est affichée : au plus toutes les 250 ms (tout de suite à chaque nouvelle réplique).
+   3. Pendant l'entracte (écran opaque par-dessus les couloirs), les couloirs cachés ne sont plus redessinés.
+   4. Qualité automatique : voir le bloc v223 juste au-dessus (Android à 2 d'emblée, cran « demi », remontée). joutesQualite() montre l'état. */
+try {
+  { const base = bumpEl, last = {};
+    bumpEl = function (id, cls = 'bump') { const now = performance.now(), k = id + '|' + cls; if (last[k] && now - last[k] < 120) return; last[k] = now; return base(id, cls); };
+  }
+  { const base = fouPlace; let t = -1e9;
+    fouPlace = function () { const now = performance.now(); if (now - t < 250) return; t = now; return base.apply(this, arguments); };
+    const baseN = fouNext; fouNext = function () { const r = baseN.apply(this, arguments); t = -1e9; try { fouPlace(); } catch (e) {} return r; };
+  }
+  { let chk = 0, cover = false;
+    const covered = () => {
+      const now = performance.now(); if (now - chk < 300) return cover; chk = now; cover = false;
+      const e = $('jtEntr'); if (!e || e.hidden || !G || !G.entr) return cover;
+      const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility !== 'visible' || cs.opacity !== '1' || !/^rgb\(/.test(cs.backgroundColor)) return cover;
+      const r = e.getBoundingClientRect(); cover = r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight; return cover;
+    };
+    let odd = false;
+    const base = render; render = function () {
+      if (covered()) return;
+      if (window.LJ_HALF && G && G.running && !G.ended) { odd = !odd; if (odd) return; }
+      return base.apply(this, arguments);
+    };
+  }
+} catch (e) { console.warn('v223 bis:', e); }
+/* ================================================================ /version 223 bis */
 
 useTerrain(TERKEY);
 demo();
