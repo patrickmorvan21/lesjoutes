@@ -3991,7 +3991,7 @@ function hostOnPeers(ch) {
     const seat = NET.peerSeat.get(p.peer); if (seat === undefined) continue;
     NET.peerSeat.delete(p.peer); changed = true;
     if (NET.phase === 'lobby') NET.seats[seat] = null;
-    else if (G && G.b[seat]) { G.b[seat].bot = true; if (NET.seats[seat]) NET.seats[seat].bot = true; toast(p.reason === 'away' ? `${G.b[seat].name} a quitté l’appli un instant : un bot tient sa place jusqu’à son retour` : `${G.b[seat].name} ${p.reason === 'timeout' ? 'ne répond plus' : 'est parti'}, un bot prend le relais`, 'gold'); }
+    else if (G && G.b[seat]) { G.b[seat].bot = true; if (NET.seats[seat]) NET.seats[seat].bot = true; toast(p.reason === 'away' ? `${G.b[seat].name} a quitté l’appli un instant : un bot tient sa place jusqu’à son retour` : `${G.b[seat].name} ${p.reason === 'timeout' ? 'ne répond plus' : 'a quitté la partie'}, un bot prend le relais`, 'gold'); }
   }
   if (changed) { renderLobby(); hostPresence(); }
 }
@@ -4018,6 +4018,13 @@ function clientOnPeers(ch) {
   if (TERRAINS[pr.tr] && pr.tr !== NET.tr) { NET.tr = pr.tr; if (pr.ph === 'lobby' && pr.tr !== TERKEY) { useTerrain(pr.tr); if (G && !G.running) demo(); } }
   NET.seats = [0, 1, 2, 3, 4, 5, 6, 7].map(k => { const s = Array.isArray(pr.seats) ? pr.seats[k] : null; return Array.isArray(s) ? { name: cleanName(s[0]), peer: String(s[1] || ''), bot: !!s[2], col: Number.isInteger(s[3]) && s[3] >= 0 && s[3] < PCOL.length ? s[3] : -1, cos: profUnwire(s[4]) } : null; });
   if (pr.ph === 'lobby') {
+    /* version 228 (Patrick, 14/12 : « quand je quitte, genre la fin de partie, ça quitte aussi pour les autres joueurs… ils peuvent quand
+       même voir les stats de fin ») : un invité qui regarde l'écran de fin y reste ; il rejoint la table quand il veut */
+    if (G && G.net && G.ended && !$('endOv').hidden) {
+      if (!NET.endHeld) { NET.endHeld = true; const h = NET.seats.find(x => x && x.peer === 'host'); toast(`${h ? h.name : 'L’hôte'} est de retour à la table`, 'gold'); endHeldButtons(); }
+      return;
+    }
+    NET.endHeld = false;
     if (G && G.net) { G.running = false; G.net = false; showOv('endOv', false); showOv('menuOv', false); showOv('startOv', true); demo(); showPanel('table'); }
     showLobby();
   } else if (pr.ph === 'play' || pr.ph === 'end') {
@@ -4029,11 +4036,35 @@ function clientOnPeers(ch) {
 }
 function hostGone() {
   const late = !!NET.hostAwayAt;
+  const onEnd = !!(G && G.net && G.ended && !$('endOv').hidden), inRace = (typeof GEMX !== 'undefined' && GEMX.open && GEMX.net) || (typeof FARMX !== 'undefined' && FARMX.open && FARMX.net);
   leaveRoom();
+  if (onEnd || inRace) {
+    if (onEnd) { G.net = false; ENDX.home = true; endHeldButtons(); }
+    toast("L'hôte a quitté la partie", 'gold');
+    return;
+  }
   showOv('endOv', false); showOv('menuOv', false); demo(); showOv('startOv', true); showPanel('home');
   toast(late ? "L'hôte n'est pas revenu, la partie est finie" : "L'hôte a quitté la partie", 'bad');
 }
+// version 228: the end card's buttons for a guest left on it (the host back at the table, or gone)
+const ENDX = { home: false };
+function endHeldButtons() {
+  const m = $('endMain'), re = $('endRe');
+  if (re) re.hidden = true;
+  m.className = 'go'; m.disabled = false;
+  m.textContent = ENDX.home ? 'Retour à l’accueil' : 'Rejoindre la table';
+  const ff = $('endFF'); if (ff) ff.hidden = true;
+}
+$('endMain').addEventListener('click', e => {
+  if (ENDX.home) { e.stopImmediatePropagation(); ENDX.home = false; quitToMenu(); return; }
+  if (NET.mode === 'client' && NET.endHeld) {
+    e.stopImmediatePropagation(); NET.endHeld = false;
+    if (G) { G.running = false; G.net = false; }
+    showOv('endOv', false); showOv('menuOv', false); showOv('startOv', true); demo(); showPanel('table'); showLobby();
+  }
+}, true);
 function startClientGame() {
+  NET.endHeld = false; ENDX.home = false;
   const seats = [];
   for (let k = 0; k < NET.N; k++) { const s = NET.seats[k]; seats.push({ name: s ? s.name : 'Bot ' + k, bot: !s || s.bot, col: s ? s.col : -1, cos: s ? s.cos : null }); }
   const mySeat = NET.seats.findIndex((s, k) => k < NET.N && s && s.peer === NET.myPeer);
@@ -4090,7 +4121,7 @@ function leaveRoom() {
   if (NET.game) { NET.game.leave().catch(() => {}); NET.game = null; }
   if (NET.lobby && NET.mode === 'host') { NET.lobby.presence({ g: null }).catch(() => {}); NET.lobbyKey = ''; }
   if (WEB && NET.mode === 'client') setHash('');
-  NET.mode = 'solo'; NET.phase = 'idle'; NET.hostPeer = null; NET.hostAwayAt = 0; NET.hostAwayLong = false; NET.hostSaidAway = false; NET.code = ''; NET.inputs = [];
+  NET.mode = 'solo'; NET.phase = 'idle'; NET.hostPeer = null; NET.hostAwayAt = 0; NET.hostAwayLong = false; NET.hostSaidAway = false; NET.endHeld = false; NET.code = ''; NET.inputs = [];
   keepAwake(false);
 }
 function hostLaunch() {
@@ -20485,7 +20516,7 @@ $('gtLeave').addEventListener('click', () => {
     const r = base.apply(this, arguments);
     if (NET.mode !== 'client') { if (GEMX.open && GEMX.net) gemNetRelay(null); return r; }     // the host has gone: the friends' boards stop
     if (pr && pr.ph === 'gem' && pr.gc && (pr.gi | 0) !== GEMX.gid) gemNetJoin(pr);
-    if (pr && pr.ph === 'lobby' && GEMX.open && GEMX.net && GEMX.over) closeGem();             // the host is back at the table: so are we, our game over
+    // (version 228: the host back at the table leaves a finished race open: the guest reads his end and leaves it when he wants)
     if (GEMX.open && GEMX.net) gemNetRelay(ch);
     // come during the race (by the code, the link, the plate): the base leaves the friend on Line Towers' table, « Connexion à la partie… »
     if (pr && pr.ph === 'gem' && !GEMX.open && !$('startOv').hidden && $('startOv').dataset.view === 'table') showLobby();
@@ -20724,7 +20755,7 @@ $('ftLeave').addEventListener('click', () => {
     const r = base.apply(this, arguments);
     if (NET.mode !== 'client') { if (FARMX.open && FARMX.net) farmNetRelay(null); return r; }      // the host has gone
     if (pr && pr.ph === 'farm' && pr.fc && (pr.gi | 0) !== FARMX.gid) farmNetJoin(pr);
-    if (pr && pr.ph === 'lobby' && FARMX.open && FARMX.net && FARMX.over) closeFarm();             // the host is back at the table: so are we, our game over
+    // (version 228: the host back at the table leaves a finished race open: the guest reads his end and leaves it when he wants)
     if (FARMX.open && FARMX.net) farmNetRelay(ch);
     // come during the race (by the code, the link, the plate): Fusion TD's table, « tu joueras à la suivante »
     if (pr && pr.ph === 'farm' && !FARMX.open && !$('startOv').hidden && $('startOv').dataset.view === 'table') showLobby();
