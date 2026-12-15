@@ -2572,6 +2572,7 @@ html body #defiBtn.df-card>.cr113{display:none!important}
       <button class="sec" id="soundBtn" type="button">Son : activé</button>
       <button class="sec" id="towerSndBtn" type="button">Sons des tours : activés</button>
       <button class="sec" id="tutoBtn2" type="button">Comment jouer</button>
+      <button class="sec" id="bugBtn2" type="button">Signaler un bug</button>
       <button class="sec" id="quitBtn" type="button">Quitter la partie</button>
     </div>
   </div></div>
@@ -36767,6 +36768,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
     pen: [[8, 1, 2, 2], [6, 3, 2, 2], [4, 5, 2, 2], [2, 7, 2, 2], [1, 9, 2, 2]],
     phones: [[0, 2, 4, 1], [0, 9, 4, 1], [0, 3, 1, 6], [3, 3, 1, 6], [8, 2, 4, 1], [8, 9, 4, 1], [8, 3, 1, 6], [11, 3, 1, 6], [5, 5, 2, 1], [6, 4, 1, 1], [6, 6, 1, 1]],
     key: [[1, 3, 4, 1], [1, 7, 4, 1], [1, 4, 1, 3], [4, 4, 1, 3], [5, 5, 6, 1], [8, 6, 1, 2], [10, 6, 1, 2]],
+    bug: [[3, 0, 1, 2], [8, 0, 1, 2], [4, 2, 4, 2], [3, 4, 6, 6], [5, 10, 2, 1], [0, 5, 3, 1], [9, 5, 3, 1], [0, 8, 3, 1], [9, 8, 3, 1], [5, 5, 2, 1], [5, 7, 2, 1]],
   };
   const CHK = '<svg width="10" height="8" viewBox="0 0 8 6" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M7 0h1v2H7zM6 1h1v2H6zM5 2h1v2H5zM4 3h1v2H4zM3 4h1v2H3zM2 3h1v3H2zM1 2h1v3H1zM0 2h1v2H0z"/></svg>';
   const CHV = '<svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M1.5 1.5l5.5 5.5-5.5 5.5"/></svg>';
@@ -36839,6 +36841,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
 #rg188 .row .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 #rg188 .row .t b{font:600 15.5px/1.1 var(--f);color:#e0e5e6}
 #rg188 .row .t small{font:500 12px/1.15 var(--f);color:#7f9399}
+#rg188 .row .chv{flex:none;display:grid;color:#8ea2a7}
 #rg188 .sw{flex:none;width:44px;height:24px;position:relative;background:#2b3c43;box-shadow:inset 0 0 0 2px #3a4e56}
 #rg188 .sw::after{content:"";position:absolute;top:4px;left:4px;width:16px;height:16px;background:#7f9399}
 #rg188 [aria-checked="true"] .sw{background:var(--gold);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
@@ -37006,8 +37009,9 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
         `<button type="button" class="hp" data-rg188="gem">${pen('gem')}Gem TD</button>` +
         `<button type="button" class="hp" data-rg188="farm">${pen('farm')}Fusion TD</button>` +
       `</div></div>` +
+      `<div><p class="cp cap">Un souci ?</p><div class="grp"><button type="button" class="row" id="rg229Bug"><span class="ic">${px(IC.bug)}</span><span class="t"><b>Signaler un bug</b><small>Dis-nous ce qui cloche, on le corrige</small></span><span class="chv">${CHV}</span></button></div></div>` +
       `<p class="foot lk"><a href="/assistance/" target="_blank" rel="noopener">Assistance</a> · <a href="/confidentialite/" target="_blank" rel="noopener">Confidentialité</a></p>` +
-      `<p class="foot">Les Joutes · version 214 · lesjoutes.fr</p>`;
+      `<p class="foot">Les Joutes · version ${LJ_V} · lesjoutes.fr</p>`;
     set.insertBefore(el, set.firstChild);
     el.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || t.disabled) return;
@@ -37017,6 +37021,7 @@ body.v96 #pfList.v96.a100.g186w{padding:14px 16px 24px}
       if (t.id === 'rg188Tw') return soundSet('tw');
       if (t.id === 'rg188Vib') return soundSet('vib');
       if (t.id === 'rg188Ic') { try { audioInit(); sfx('click'); } catch (er) {} icOpen(); return; }
+      if (t.id === 'rg229Bug') { try { audioInit(); sfx('click'); } catch (er) {} try { sheetClose(true); } catch (er) {} bugOpen(); return; }
       const h = t.dataset.rg188;
       if (h === 'lt') { const b = $('tutoBtn'); if (b) b.click(); return; }
       if (h) { const b = document.querySelector(`#helpRow .hm97b[data-hm="${h}"]`); if (b) b.click(); }
@@ -38456,6 +38461,112 @@ try {
   }
 } catch (e) { console.warn('v223 bis:', e); }
 /* ================================================================ /version 223 bis */
+
+/* ================================================================ version 229 · signaler un bug (Patrick, 14/12, 22 h 51) */
+const LJ_V = 229, BUG_MAIL = 'contact@lesjoutes.fr';
+const BUG = { cat: '', txt: '', st: '', err: [], m: '' };
+try { BUG.txt = localStorage.getItem('lj-bug-draft') || ''; } catch (e) {}
+// the last errors of the game, joined to a report (5 at most, short)
+window.addEventListener('error', e => { try { BUG.err.push(String(e.message || 'erreur') + (e.lineno ? ' @' + e.lineno : '')); BUG.err = BUG.err.slice(-5); } catch (er) {} });
+window.addEventListener('unhandledrejection', e => { try { BUG.err.push('promesse : ' + String((e.reason && e.reason.message) || e.reason || '')); BUG.err = BUG.err.slice(-5); } catch (er) {} });
+// the last mode played, read from what the statistics send
+{ const base = srvPost; srvPost = function (path, body, keep) { try { if (path === '/stat' && body && Array.isArray(body.ev)) for (const e of body.ev) if (e && e.k === 'start' && e.m) BUG.m = e.m; } catch (er) {} return base.apply(this, arguments); }; }
+const BUG_CATS = [['partie', 'En partie'], ['affichage', 'Affichage'], ['son', 'Son'], ['achat', 'Achat'], ['compte', 'Compte'], ['autre', 'Autre']];
+const BUG_MODE = { lt: 'Line Towers', gem: 'Gem TD', farm: 'Fusion TD' };
+function bugPlat() { return window.Capacitor ? (DEV.ios ? 'Appli iPhone' : 'Appli Android') : DEV.standalone ? 'Écran d’accueil' : 'Navigateur'; }
+function bugInf() {
+  let q = ''; try { q = localStorage.getItem('lj-dpr') || ''; } catch (e) {}
+  return { v: String(LJ_V), p: bugPlat(), m: BUG.m, ua: navigator.userAgent || '', l: navigator.language || '', w: innerWidth + '×' + innerHeight, dpr: String(Math.round((devicePixelRatio || 1) * 100) / 100), q };
+}
+function bugEl() {
+  let v = $('bug229Ov'); if (v) return v;
+  v = document.createElement('div'); v.className = 'ami-veil'; v.id = 'bug229Ov'; v.hidden = true; document.body.appendChild(v);
+  const st = document.createElement('style'); st.textContent = `
+.bg229 .bgc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));box-shadow:inset 0 0 0 2px #2c3e45;flex:none}
+.bg229 .bgc button{height:40px;border:0;border-radius:0;background:none;color:#8ea2a7;font:700 14px/1 var(--f);cursor:pointer;padding:0 6px}
+.bg229 .bgc button[aria-pressed="true"]{background:var(--gold);color:#16232a}
+.bg229 .bgt{display:flex;flex-direction:column;background:#0f1a1f;box-shadow:inset 0 0 0 2px #33474f;flex:none}
+.bg229 .bgt:focus-within{box-shadow:inset 0 0 0 2px var(--gold)}
+.bg229 .bgt textarea{display:block;width:100%;min-height:112px;box-sizing:border-box;resize:none;border:0;background:none;color:#fff;font:500 16px/1.35 var(--f);padding:12px 12px 4px;outline:none}
+.bg229 .bgt textarea::placeholder{color:#5f747a}
+.bg229 .bgt em{align-self:flex-end;padding:0 10px 8px;font:400 15px/1 var(--fb);color:#5f747a;font-style:normal}
+.bg229 .bgi{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#16232a;box-shadow:inset 0 0 0 1px #2c3e45;flex:none}
+.bg229 .bgi .q8ic{width:26px;height:26px;display:grid;place-items:center;background:#24343b;color:var(--gold);flex:none}
+.bg229 .bgi p{margin:0;font:500 12.5px/1.35 var(--f);color:#8ea2a7}
+.bg229 .bgi b{display:block;font:600 13.5px/1.2 var(--f);color:#c4cfd1;margin-bottom:2px}
+.bg229 .ami-b{width:100%;height:48px;font-size:16px;flex:none}
+.bg229 .ami-b:disabled{opacity:.45;cursor:default}
+.bg229 .bgm{align-self:center;border:0;background:none;padding:6px 4px;color:#8fb0b8;font:500 13.5px/1 var(--f);text-decoration:underline;text-underline-offset:3px;cursor:pointer;flex:none}
+.bg229 .bgok{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:8px 0 4px;flex:none}
+.bg229 .bgok .im{width:56px;height:56px;display:grid;place-items:center;background:var(--gold);color:#16232a}
+.bg229 .bgok b{font:400 30px/1 var(--ft);color:#e0e5e6}
+.bg229 .bgok p{margin:0;font:500 15px/1.35 var(--f);color:#c4cfd1;max-width:300px}
+.bg229 .bgerr{margin:0;font:600 13.5px/1.3 var(--f);color:#e8a08a;flex:none}`;
+  document.head.appendChild(st);
+  v.addEventListener('click', e => {
+    if (e.target === v) { try { sfx('back'); } catch (er) {} return bugClose(); }
+    const t = e.target.closest('[data-bug]'); if (!t || t.disabled) return;
+    const a = t.dataset.bug;
+    if (a === 'close') { try { sfx('back'); } catch (er) {} return bugClose(); }
+    if (a === 'cat') { try { sfx('click'); } catch (er) {} BUG.cat = t.dataset.c; return bugDraw(); }
+    if (a === 'send') return bugSend();
+    if (a === 'mail') return bugMail();
+  });
+  v.addEventListener('input', e => {
+    if (e.target.id !== 'bugTx') return;
+    BUG.txt = e.target.value.slice(0, 1000); try { localStorage.setItem('lj-bug-draft', BUG.txt); } catch (er) {}
+    const c = $('bugCnt'); if (c) c.textContent = `${BUG.txt.length}/1000`;
+    const b = v.querySelector('[data-bug="send"]'); if (b) b.disabled = BUG.txt.trim().length < 3;
+  });
+  return v;
+}
+function bugOpen() { const v = bugEl(); BUG.st = ''; v.hidden = false; bugDraw(); }
+function bugClose() { const v = $('bug229Ov'); if (v) { v.hidden = true; v.innerHTML = ''; } if (BUG.st === 'ok') { BUG.st = ''; BUG.cat = ''; } }
+const BUG_ICS = {
+  bug: '<svg width="16" height="16" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="0" width="1" height="2"/><rect x="8" y="0" width="1" height="2"/><rect x="4" y="2" width="4" height="2"/><rect x="3" y="4" width="6" height="6"/><rect x="5" y="10" width="2" height="1"/><rect x="0" y="5" width="3" height="1"/><rect x="9" y="5" width="3" height="1"/><rect x="0" y="8" width="3" height="1"/><rect x="9" y="8" width="3" height="1"/></svg>',
+  ok: '<svg width="26" height="20" viewBox="0 0 8 6" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M7 0h1v2H7zM6 1h1v2H6zM5 2h1v2H5zM4 3h1v2H4zM3 4h1v2H3zM2 3h1v3H2zM1 2h1v3H1zM0 2h1v2H0z"/></svg>',
+  info: '<svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="5" y="1" width="2" height="2"/><rect x="4" y="4" width="3" height="1"/><rect x="5" y="5" width="2" height="5"/><rect x="4" y="10" width="4" height="1"/></svg>',
+};
+function bugDraw() {
+  const v = $('bug229Ov'); if (!v || v.hidden) return;
+  const head = `<div class="ami-h"><h2>Signaler un bug</h2><button type="button" class="ami-x" data-bug="close" aria-label="Fermer">✕</button></div>`;
+  if (BUG.st === 'ok') {
+    v.innerHTML = `<div class="ami-sh bg229" role="dialog" aria-label="Signaler un bug">${head}<div class="bgok"><span class="im">${BUG_ICS.ok}</span><b>Merci !</b><p>Ton message est bien arrivé. On le lit et on corrige dans une prochaine mise à jour.</p></div>` +
+      `<button type="button" class="ami-b gold" data-bug="close">Fermer</button></div>`;
+    return;
+  }
+  const inf = bugInf(), who = [`Version ${inf.v}`, inf.p, BUG_MODE[inf.m] || '', (typeof nick === 'string' && nick) ? nick : ''].filter(Boolean).join(' · ');
+  v.innerHTML = `<div class="ami-sh bg229" role="dialog" aria-label="Signaler un bug">${head}` +
+    `<div class="ami-sec"><span>Ça concerne</span></div>` +
+    `<div class="bgc">${BUG_CATS.map(([k, n]) => `<button type="button" data-bug="cat" data-c="${k}" aria-pressed="${BUG.cat === k}">${n}</button>`).join('')}</div>` +
+    `<div class="ami-sec"><span>Ce qui s’est passé</span></div>` +
+    `<label class="bgt"><textarea id="bugTx" maxlength="1000" rows="5" placeholder="Ex. : en Fusion TD, à la vague 12, la tour du Cerf ne tire plus." aria-label="Ce qui s’est passé">${esc(BUG.txt)}</textarea><em id="bugCnt">${BUG.txt.length}/1000</em></label>` +
+    `<div class="bgi"><span class="q8ic">${BUG_ICS.info}</span><p><b>Joint automatiquement</b>${esc(who)}, ton appareil et les dernières erreurs du jeu.</p></div>` +
+    (BUG.st === 'err' ? `<p class="bgerr" role="alert">Le message n’est pas parti. Vérifie ta connexion et réessaie, ou envoie-le par mail.</p>` : '') +
+    `<button type="button" class="ami-b gold" data-bug="send"${BUG.txt.trim().length < 3 || BUG.st === 'busy' ? ' disabled' : ''}>${BUG.st === 'busy' ? 'Envoi…' : BUG.st === 'err' ? 'Réessayer' : 'Envoyer'}</button>` +
+    `<button type="button" class="bgm" data-bug="mail">Plutôt par mail, avec une capture d’écran</button></div>`;
+}
+function bugSend() {
+  const txt = BUG.txt.trim(); if (txt.length < 3 || BUG.st === 'busy') return;
+  try { audioInit(); sfx('click'); } catch (e) {}
+  BUG.st = 'busy'; bugDraw();
+  const body = { cat: BUG.cat || 'autre', txt, inf: bugInf(), err: BUG.err.slice(-5) };
+  try { if (RKX && RKX.key) body.key = RKX.key; } catch (e) {}
+  if (typeof nick === 'string' && nick) body.n = nick;
+  srvPost('/bug', body).then(r => {
+    if (!r || !r.ok) throw new Error('bug ' + (r && r.status));
+    BUG.st = 'ok'; BUG.txt = ''; try { localStorage.removeItem('lj-bug-draft'); } catch (e) {}
+    bugDraw();
+  }).catch(() => { BUG.st = 'err'; bugDraw(); });
+}
+function bugMail() {
+  const inf = bugInf(), cat = (BUG_CATS.find(c => c[0] === BUG.cat) || ['', ''])[1];
+  const body = `${BUG.txt.trim() || 'Décris le bug ici (et joins une capture d’écran si tu peux).'}\n\n— — —\nVersion ${inf.v} · ${inf.p}${inf.m ? ' · ' + (BUG_MODE[inf.m] || inf.m) : ''}${cat ? ' · ' + cat : ''}\n${typeof nick === 'string' && nick ? 'Pseudo : ' + nick + '\n' : ''}${inf.w} · ${inf.l}\n${inf.ua}`;
+  const url = `mailto:${BUG_MAIL}?subject=${encodeURIComponent('Bug · Les Joutes v' + inf.v)}&body=${encodeURIComponent(body)}`;
+  try { window.location.href = url; } catch (e) {}
+}
+{ const b = $('bugBtn2'); if (b) b.addEventListener('click', () => { try { sfx('click'); } catch (e) {} BUG.m = 'lt'; bugOpen(); }); }
+/* ================================================================ /version 229 */
 
 useTerrain(TERKEY);
 demo();
