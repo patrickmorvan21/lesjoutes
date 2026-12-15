@@ -31902,13 +31902,16 @@ body.pb-open #dock{visibility:hidden}
 .pb-sell{flex:none;width:86px;border:0;background:#27373e;color:var(--muted);font:600 13px/1.1 var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:inset 0 0 0 2px #33474f;cursor:pointer}
 .pb-sell em{font-style:normal;font:400 19px/1 var(--fb);color:#f4d97f}
 .pb-sell em::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:2px}
-.pb-row .pa-card{flex:1;flex-direction:row;align-items:center;text-align:left;gap:8px;padding:8px;min-width:0}
-.pb-row .pa-card .pa-cp{min-height:0;flex:none}
-.pb-row .pa-card .pa-cp .ico,.pb-row .pa-card .pa-cp img{width:calc(var(--w,24) * 1.1px);height:calc(var(--h,30) * 1.1px)}
-.pb-row .pa-card div{min-width:0;display:flex;flex-direction:column;gap:2px}
-.pb-row .pa-card b{font:700 14.5px/1.05 var(--f)}
-.pb-row .pa-card .pa-why{font:500 11.5px/1.15 var(--f);-webkit-line-clamp:2}
-.pb-row .pa-card em{font-size:19px}
+/* v230 (Patrick, 15/12 : texte coupé dans les cartes, « Baliste à répétition » débordait) : le nom passe en haut sur toute la largeur, la tour rétrécit à gauche, la description tient sur 3 lignes, Vendre plus étroit */
+.pb-row .pa-card{flex:1 1 0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"nm nm" "cp why" "cp pr";grid-template-rows:auto 1fr auto;align-items:end;text-align:left;column-gap:6px;row-gap:3px;padding:8px;min-width:0}
+.pb-row .pa-card > div{display:contents}
+.pb-row .pa-card .pa-cp{grid-area:cp;min-height:0;align-self:end;justify-content:flex-start;max-width:38px}
+.pb-row .pa-card .pa-cp .ico{width:calc(var(--w,24) * 1.1px);height:calc(var(--h,30) * 1.1px);max-width:38px}
+.pb-row .pa-card .pa-cp img{max-width:38px;max-height:52px;object-fit:contain;object-position:left bottom;image-rendering:pixelated}
+.pb-row .pa-card b{grid-area:nm;align-self:start;font:700 14.5px/1.08 var(--f);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.pb-row .pa-card .pa-why{grid-area:why;align-self:start;font:500 11.5px/1.15 var(--f);-webkit-line-clamp:3;overflow-wrap:break-word}
+.pb-row .pa-card em{grid-area:pr;font-size:19px;white-space:nowrap}
+.pb-row .pa-card ~ .pb-sell{width:68px}
 .pb-max{flex:1;display:flex;align-items:center;font:500 13.5px/1.3 var(--f);color:#c4cfd1;background:#26363d;padding:8px 10px}
 .pb-row .pact{flex:none}
 `; }
