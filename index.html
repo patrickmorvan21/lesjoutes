@@ -21374,7 +21374,7 @@ var V75 = true;
 var RKX = { ter: 'nuit', pid: '', meta: {}, store: {}, links: {}, tried: 0, state: 'off', sig: '', tm: 0, from: 'home', mode: 'lt', map: 'croix', fmap: 'trefle', io: null };
 const RK_TOPIC = 'domus-td/rec/v1/', RK_MAX = 100;
 const RK_CAP = { lt: 500000, gem: 12000, farm: 50000000 };
-const RK_LT = ['nuit', 'riviere', 'champs', 'neige', 'automne', 'desert'].concat(TER_KEYS.filter(k => !['nuit', 'riviere', 'champs', 'neige', 'automne', 'desert'].includes(k)));   // version 137: Line Towers' records by terrain
+const RK_LT = ['nuit', 'riviere', 'champs', 'neige', 'automne', 'desert'].concat(['lande', 'mine', 'lac', 'echecs', 'dragon', 'nuages', 'champi', 'minev']);   // version 137: Line Towers' records by terrain
 const RK_KEYS = ['lt/all'].concat(RK_LT.map(t => 'lt/' + t), GEM_MAPS.map(m => 'gem/' + m.id), FARM_MAPS.map(m => 'farm/' + m.id));
 const rkKeyOf = (mode, map) => mode === 'gem' ? 'gem/' + (GEM_MAPS.some(m => m.id === map) ? map : 'croix') : mode === 'farm' ? 'farm/' + (FARM_MAPS.some(m => m.id === map) ? map : 'trefle') : 'lt/' + (RK_LT.includes(map) || map === 'tous' ? map : 'tous');
 const RK_MODE = { lt: 'Line Towers', gem: 'Gem TD', farm: 'Fusion TD' };
@@ -25922,6 +25922,7 @@ function rkTake(data) {
     }
     RKX.store[key] = st;
   }
+  RKX.srv = new Set(Object.keys(B));
   return true;
 }
 rkStart = function () {
@@ -25945,14 +25946,14 @@ if (WEB) setTimeout(() => rkStart(), 1300);
 function rkPostBody() {
   const h = rkHouse(), recs = [];
   for (const key of RK_KEYS) {
-    const me = rkMe(key), mode = key.split('/')[0]; if (!me || !RK_BOARD.test(key)) continue;
+    const me = rkMe(key), mode = key.split('/')[0]; if (!me || !RK_BOARD.test(key) || (RKX.srv && !RKX.srv.has(key))) continue;
     if (!(me.s > 0 && me.s <= (RK_CAP[mode] || 0))) continue;
     const r = { b: key, s: me.s, w: me.w | 0, t: me.t | 0 };
     if (mode === 'defi') { if (!RKX.store[key]) continue; r.h = me.h; r.u = me.u; }
     recs.push(r);
   }
   if (!recs.length) return null;
-  return { key: RKX.key, n: nick || 'Joueur', h, c: myCol, u: profCos(h).tenue, recs: recs.slice(0, 24) };
+  return { key: RKX.key, n: nick || 'Joueur', h, c: myCol, u: profCos(h).tenue, recs: recs.slice(0, RKX.srv && RKX.srv.size > 24 ? 40 : 24) };
 }
 function rkPushSoon(first) { if (!rkOnline() || !RKX.got) return; clearTimeout(RKX.pt); RKX.pt = setTimeout(rkPush, first ? 300 : 1500); }
 function rkPush() {
