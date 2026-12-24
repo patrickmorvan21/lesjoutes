@@ -204,11 +204,11 @@ function render(R) {
   var peak = 0; hr.forEach(function (v, i) { if (v > hr[peak]) peak = i; });
   h += fold('Heures et supports', (hAll ? 'pic à ' + peak + ' h' : '') + (plAll ? ' · ' + pct(pl.icone || 0, plAll) + ' % par l’icône' : ''), '<p class="d">Heure de Paris, visites sur la période.</p>' + hoursChart(hr) +
     '<p class="d" style="margin:14px 0 0">Visites par support :</p>' + bars([['web', 'Site (Safari…)'], ['icone', 'Icône d’accueil'], ['appli', 'App']].map(function (x) { return { n: x[1], v: pl[x[0]] || 0 }; })));
-  h += '<div id="bugs"></div>';
+  h += '<div id="bugs"></div><div id="jr"></div>';
   var me = ls('ddl-stat-me') === '1';
   h += '<div class="foot"><button class="btn' + (me ? ' on' : '') + '" id="me" type="button">' + (me ? 'Mes parties comptées' : 'Mes parties ignorées') + '</button><span>Du ' + frDay(d.from) + ' au ' + frDay(d.today) + ' · ' + N(pr.joueurs) + ' profils créés en tout. Données anonymes : un identifiant tiré au hasard à chaque visite, jamais lié à un profil, à un nom ou à une adresse.</span></div>';
   $('app').innerHTML = h;
-  bugs();
+  bugs(); journal();
   $('per').onclick = function (e) { var b = e.target.closest('button'); if (b) { days = +b.dataset.d; ls('ddl-stat-days', String(days)); load(); } };
   $('rf').onclick = function () { load(); };
   $('me').onclick = function () { ls('ddl-stat-me', ls('ddl-stat-me') === '1' ? '0' : '1'); render(last); };
@@ -237,6 +237,37 @@ function bugs() {
       var f = e.target.closest('[data-f]'); if (f) { BUGF = f.dataset.f; box.dataset.open = '1'; bugs(); return; }
       var a = e.target.closest('[data-id]'); if (a) { a.disabled = true; post('/bugs/etat', { key: KEY, id: +a.dataset.id, st: a.dataset.st }).then(function () { box.dataset.open = '1'; bugs(); }); }
     };
+  }, function () { box.innerHTML = ''; });
+}
+// version 253: the technical log of the Foire tables between friends (server v11, 7 days, no names). One line per phone, the whole table can be copied.
+var JR_NOM = { page: 'page chargée', octets: 'téléchargé', relais: 'relais branché', coupe: 'relais coupé', foire: 'Foire prête', hote: 'hôte trouvé', assis: 'à table', table: 'joueurs', couleur: 'couleur acceptée', lance: 'partie lancée', attente: 'attente des autres', fige: 'écran figé', cache: 'appli quittée', revient: 'appli revenue', err: 'erreur' };
+function journal() {
+  var box = $('jr'); if (!box || !KEY) return;
+  post('/journaux', { key: KEY }).then(function (d) {
+    if (!d || !d.ok) { box.innerHTML = ''; return; }
+    var T = [], by = {}, sec = function (v) { return (v / 1000).toFixed(1).replace('.', ',') + ' s'; };
+    (d.L || []).slice().reverse().forEach(function (x) {
+      var t = by[x.c]; if (!t || x.t - t.fin > 3 * 36e5) { t = by[x.c] = { c: x.c, t: x.t, fin: x.t, P: [], p: {} }; T.push(t); }
+      t.fin = x.t; var p = t.p[x.sid]; if (!p) { p = t.p[x.sid] = { r: x.r, v: x.v, p: x.p, ev: [] }; t.P.push(p); } p.r = x.r; p.ev = p.ev.concat(x.ev);
+    });
+    T.reverse();
+    var val = function (e) { return e[1] === 'octets' ? (e[2] / 1048576).toFixed(1).replace('.', ',') + ' Mo' : (e[1] === 'attente' || e[1] === 'fige' || e[1] === 'couleur' || e[1] === 'page') && typeof e[2] === 'number' ? sec(e[2]) : e[2] === 1 && e[1] !== 'table' ? '' : String(e[2]); };
+    var un = function (p) {
+      var f = {}, w = p.ev.filter(function (e) { return e[1] === 'attente'; }).map(function (e) { return +e[2] || 0; }), n = function (k) { return p.ev.filter(function (e) { return e[1] === k; }).length; };
+      p.ev.forEach(function (e) { if (!f[e[1]]) f[e[1]] = e; }); var s = [];
+      if (f.octets) s.push('téléchargé ' + val(f.octets)); if (f.assis) s.push('à table en ' + sec(f.assis[0])); else if (f.foire) s.push('prêt en ' + sec(f.foire[0]));
+      if (w.length) s.push('attente ' + sec(w.reduce(function (a, b) { return a + b; }, 0) / w.length) + ' en moyenne, ' + sec(Math.max.apply(null, w)) + ' au pire');
+      [['coupe', 'coupure'], ['fige', 'écran figé'], ['err', 'erreur']].forEach(function (k) { if (n(k[0])) s.push(n(k[0]) + ' ' + k[1] + (n(k[0]) > 1 && k[0] !== 'fige' ? 's' : '')); });
+      return s.join(' · ') || 'rien à signaler';
+    };
+    var tout = function (t) { return 'Table ' + t.c.toUpperCase() + ' · ' + when(t.t) + '\n' + t.P.map(function (p) { return '\n' + (p.r === 'h' ? 'Hôte' : 'Invité') + ' · ' + p.p + ' · v' + p.v + '\n' + un(p) + '\n' + p.ev.map(function (e) { return sec(e[0]) + ' ' + (JR_NOM[e[1]] || e[1]) + ' ' + val(e); }).join('\n'); }).join('\n'); };
+    var body = T.length ? '<div class="bg" style="margin-top:10px">' + T.slice(0, 20).map(function (t, i) {
+      return '<div class="bgx"><div class="h"><b>Table ' + esc(t.c.toUpperCase()) + '</b><span>' + t.P.length + ' téléphone' + (t.P.length > 1 ? 's' : '') + ' · ' + when(t.t) + '</span></div>' +
+        t.P.map(function (p) { return '<p><b>' + (p.r === 'h' ? 'Hôte' : 'Invité') + '</b> · ' + esc(p.p) + '<br>' + esc(un(p)) + '</p>' + (p.ev.some(function (e) { return e[1] === 'err'; }) ? '<div class="e">' + p.ev.filter(function (e) { return e[1] === 'err'; }).slice(0, 4).map(function (e) { return esc(e[2]); }).join('<br>') + '</div>' : ''); }).join('') +
+        '<div class="a"><button class="btn" type="button" data-j="' + i + '">Copier le détail</button></div></div>';
+    }).join('') + '</div>' : '<p class="note">Aucune partie entre amis enregistrée ces 7 derniers jours.</p>';
+    box.innerHTML = bfold('Parties de la Foire entre amis', T.length ? T.length + ' table' + (T.length > 1 ? 's' : '') + ' en 7 jours' : 'aucune', '<p class="d">Ce que chaque téléphone a vécu : temps, coupures, erreurs. Sans pseudos, effacé au bout de 7 jours. « Copier le détail » pour le coller à Claude.</p>' + body);
+    box.onclick = function (e) { var b = e.target.closest('[data-j]'); if (!b) return; navigator.clipboard.writeText(tout(T[+b.dataset.j])).then(function () { b.textContent = 'Copié'; }, function () { b.textContent = 'Copie refusée'; }); };
   }, function () { box.innerHTML = ''; });
 }
 function ask(msg) {
